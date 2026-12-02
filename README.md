@@ -1,214 +1,102 @@
-S# SPIRE: Structure Projection Image Recognition Environment
+# SPIRE-py — a Python (+ Rust) port of SPIRE
 
-A tool to compute planar projections of 3D surfaces
+**SPIRE** (*Structure Projection Image Recognition Environment*, Tobias Hain, GPLv3) computes planar
+projections of slices cut out of triply periodic surfaces (gyroid, diamond, primitive, lonsdaleite,
+I-WP, β-M and Σ⁺ rod packings). The projections look like TEM images of thin sections through
+cubic membranes, prolamellar bodies and similar structures, so you can compare them with micrographs.
 
-License: GPLv3
+This repository is a **fork** of [tohain/SPIRE](https://github.com/tohain/SPIRE). The original C++/Qt
+code is unchanged under [`src/`](src/), and its manual is in [`README.upstream.md`](README.upstream.md).
+The fork adds a **Python port with Rust kernels** that does everything SPIRE does. The port has two engines:
 
-## Install
+| Engine | What it does | When to use it |
+|---|---|---|
+| **`exact`**: the SPIRE algorithm | Reproduces SPIRE's own pipeline step by step: voxel grid, thin `f = c` shell, Euclidean distance transform, channel labelling by voxel distance, and projection by voxel counting. It uses the same float/double types, loop order and rounding as SPIRE. | You need images and numbers identical to SPIRE's, for example to reproduce published figures, use old parameter files or extend old batches. |
+| **`continuous`**: the MISTER PLIS method | Uses the method of the *SPIRE 3D model* tool in [`michalby/tools-png`](https://github.com/michalby/tools-png) (`_spire.py`). It computes the exact signed distance to the analytic surface (marching-cubes seed points, a k-d tree, then Newton foot-point refinement). Membranes and filled channels become one implicit solid. The projection is that solid summed through the slab, and the same solid gives a closed, printable 3D mesh. | You want smoother images that do not depend much on resolution, membrane widths that are true lengths rather than voxel-quantised, and a 3D model that matches the image exactly. |
 
-### Linux/Unix (and also Mac)
+Both engines share the same parameters, parameter files, GUI, batch tool and output formats. You
+choose the engine with one switch.
 
-This software uses CMake as build system. To build from the sources, following packages are needed:
+> **Status: planning.** No port code is written yet. The full plan is in
+> **[`PORTING_PLAN.md`](PORTING_PLAN.md)**: architecture, a module-by-module mapping from C++ to Python
+> and Rust, the parity test strategy and milestones.
 
-- CMake (tested with 3.16.3)
-- C++ compiler with C++ 2011 support (tested with g++ vers. 8+)
-- Qt min vers. 5.12.5 ( and its dependencies ). Components required: Widgets, Gui, Svg
-- libpng and libz
-- libgmp
-- libgmpfr
-- Integer Matrix Library (included)
-- any BLAS system (openblas, intel mkl, ...)
+---
 
-Optional:
+## What the port will offer (feature parity checklist)
 
-- CGAL (tested with 4.14) (and its dependencies)
+Everything below exists in the C++ SPIRE and has to work in the port:
 
-The code will build and have most of its functionality without CGAL, some measurements (surface area of membranes) can **NOT** be computed correctly.
+- **Surfaces:** Gyroid, Diamond, Primitive, Lonsdaleite (hexagonal cell, `a : b : c = 1 : √3 : 1.7327`),
+  I-WP, β-M rods and Σ⁺ rods, using the same nodal and Fourier level-set formulas.
+- **Surface control:** level-set value *c*, or volume proportion of the first channel through SPIRE's lookup tables.
+- **Geometry:** unit-cell scale factors (xy and z), slice width, height and thickness, slice position along
+  the normal, orientation by Miller indices *hkl*, and resolution (*n<sub>x</sub>*, *n<sub>z</sub>*; *n<sub>y</sub>* follows the aspect ratio).
+- **Orientation maths:** θ/φ from *hkl*; the smallest in-plane unit cell from the integer kernel of *(h k l)*
+  (IML `kernelLong`); the in-plane rotation so that the longer base vector *b₁* lies along the image x axis;
+  the periodicity length along the normal.
+- **Membranes:** any number of extra membranes at signed distances with given widths, and per-channel
+  "filled" flags (channel / membrane / channel / …).
+- **Projection image:** linear or log scaling, inversion, 8-bit greyscale PNG; optionally the
+  parameters printed in the image margin; unit-cell and orientation overlays.
+- **Measurements:** channel volumes, membrane surface areas (CGAL advancing-front reconstruction, or the
+  voxel-face fallback), percolation thresholds (largest sphere that passes through), maximal pore radius,
+  minimal channel diameter from the topological skeleton (homotopic thinning), and channel-width
+  distributions. Each can be run per slice or per primitive unit cell, at the resolutions set in the config.
+- **Batch creation:** lists `1,2,3` and ranges `start:stop:step` for any parameter, file prefix and
+  numbering, a `<prefix>_summary.txt` file, and "render parameters" / "render all parameters".
+- **Export:** the voxel grid as `x y z marked channel`, channel surface points, topological networks,
+  width distributions, and `write_parameters` / `read_parameters` files (the same text format, readable
+  by both the C++ SPIRE and the port).
+- **Command-line tools:** the batch tool, `get_channel_proportions` and `lookuptable_builder`.
+- **GUI:** a PySide6 (Qt 6) desktop app with the same tabs: Parameters, Measurements, Batch creation and Export.
+  It runs computations in background threads and shows a busy indicator for each task in the status bar.
+- **Config file:** `global_settings.conf` with the same keys (`res_measure_*`, `level_min_width`, base-vector colours).
 
-To build, navigate to the root directory of the git repository and execute:
+Additions in the port, available with either engine:
+
+- a library API (`import spire`) and a command-line interface (`spire project …`, `spire batch …`, `spire measure …`);
+- 3D model export (STL/OBJ/PLY/GLB) with the `continuous` engine, the same output as the MISTER PLIS *SPIRE 3D model* tool;
+- the engine switch and a side-by-side difference view in the GUI.
+
+## Planned layout
 
 ```
+python/spire/            pure-Python package (API, parameters, I/O, GUI, CLI)
+  core/                  geometry, lattice, level sets, lookup tables, image output
+  engines/exact/         port of surface_projection::compute_projection & measurements
+  engines/continuous/    MISTER PLIS signed-distance / implicit-solid engine (+ meshing)
+  gui/                   PySide6 application
+  cli/                   batch tool, get_channel_proportions, lookuptable_builder
+rust/spire-kernels/      PyO3 crate: EDT, homotopic thinning, percolation, voxel loops
+tests/parity/            golden outputs generated with the C++ build (bit-for-bit checks)
+src/, ext_libs/, …       the original C++ SPIRE (reference, kept unchanged)
+```
+
+## Why Python, and where Rust
+
+The arithmetic-heavy steps vectorise well in NumPy: evaluating the level sets on 10⁶–10⁸ points, the
+projection sum, image scaling and the continuous engine's k-d tree and Newton steps. Some steps are
+inherently serial graph and queue algorithms: SPIRE's own distance transform (where exact output
+matters), homotopic thinning with its lookup table, the percolation flood fills and the neighbourhood
+scans. In Python those would take minutes at the default 76³ voxels and hours at higher resolutions.
+They go into a small **Rust** extension (`spire-kernels`, built with maturin/PyO3, using rayon for
+threads). Each Rust kernel has a slow pure-Python reference twin, which keeps the kernels testable.
+Details and benchmarks to hit are in the plan.
+
+## Building the original C++ SPIRE (for reference outputs)
+
+The parity tests need golden files produced by the original program. See
+[`README.upstream.md`](README.upstream.md#install) for how to build it. In short, you need CMake, Qt 5,
+libpng, GMP and BLAS, and optionally CGAL:
+
+```sh
 mkdir build && cd build
-cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_QT_GUI=On ../
+cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_QT_GUI=ON -DBUILD_BATCH_TOOL=ON ..
 make
 ```
 
-If successfull, the compiled binary ( "SPIRE" ) should be in the directory <sources>/build/SPIRE.
+## License
 
-There are some options to be used with the cmake command to be considered:
-
-```-DBUILD_QT_GUI=ON(OFF)```: build the QT GUI tool
-
-```-DBUILD_BATCH_TOOL=ON(OFF)``` build the batch tool for command line
-
-
-
-
-### Windows
-
-
-Pre-compiled Windows binaries, including all dependencies, are available online. Just extract the archive and run the executable.
-
-If you wish to compile from source and need help, please contact hain [at] uni-potsdam.de . I used QT Creator with mingw to compile these binaries, so if you are using that I could maybe help you with that.
-
-
-
-## Usage
-
-The main window is split in two: the right panel shows the projected
-image of the 3D surface as well as some information about the
-structure and the projection, the left panel contains several tabs
-controlling the tool: tune parameters, run measurements, bulk creation
-of projections and export and saving of data and images.
-
-### General concepts
-
-For details about the concepts of compute projections we refer to our
-publication XXX. Here only the most important concepts are provided.
-
-#### Units
-
-The only relevant unit in the software is that of a length. This is
-not fixed to a specific value, however, all values representing a
-length are provided consistently. That means if one length value is
-interpreted as being in nanometers, each other length value has to be
-read as nanometers as well. For example, if the unit cell scale factor
-is set to 5nm, then the slice dimension parameters has to be read to
-be in nanometers as well.
-
-### Status Bar
-
-The status bar provides important information about the currently
-displayed structure
-- The size of the primitive unit cell of the current structure in length units
-- The orientation of the normal vector onto the slice as rotation angles in radians
-- The resolution of the voxelized slice, as well as the size of a single voxel in length units. Note that the resolution of the projection is always identical to the X and Y resolution of the voxelized slice
-- Unit cell size in the current orientation
-- Two status indicators (projection, measurement): if red, the software is either busy computing a projection or measuring
-
-While the software is still responsive and allows changes while
-computing projections or measuring, additional computations will only
-be queued. We strongly recommend not to start another compuatation
-until the software finsihed its current task.
-
-### Control Tabs
-
-#### Parameters
-
-This is the main view of the software. Here each parameter can be
-individually tuned. Here only information relevant to the usage of the
-GUI will be provided about the parameters. For a more comprehensive
-explanation of how they are incorporated into the projection see XXX.
-
-##### Unit Cell Scale Factor
-
-This factor determines the size of the primitive unit cell. Each
-surface type in the software has a specific primitive unit cell with a
-fixed proportion of edge lengths in each dimension. Structures with a
-cubic symmtery must have a cubic unit cell. This parameter allows to
-scale that intrinsic primitive unit cell size to any desired
-value. Note, that for surfaces with cubic symmetries the unit cell
-scale factor in z direction must be identical to the on in xy
-direction to keep a cubic unit cell. It is thus deactivated for
-structures with cubic symmetries.
-
-##### Surface control parameter
-
-The position of the inital membrane can be tuned using the
-mathematical level-set value, or the volume proportion of the two
-channels. The value here is interpreted as either, depending on the
-choice made here. Note that the selection here will carry over to the
-batch creation tab, i.e. if the projection is tuned using the volume
-proportion value, so will be the projections in the batch creation
-tab.
-
-
-##### Slice dimensions
-
-These parameters control the dimensions in the slice and are given in
-length units.
-
-##### Orientation
-
-The hkl value provide the orientation of the slice. The small sketch
-next to it visualises the orientation of the slice inside a single
-unit cell of the structure. The red line is the normal vector, the
-green and yello lines represent the inplane lattice vectors. (see XXX
-for details)
-
-##### Resolution
-
-WARNING: chosing a high resolution may result in a extremely high
-deman in memory an may crash your computer. So please be aware and
-reasonable to choose the resolution
-
-
-##### Autoupdate
-
-If this box is ticked, the software will automatically recompute the
-projection as soon as a parameter is changed. Note, that we strongly
-discourage to use this feature for high resolutions, since it wil
-result in a slow and poor user experience.
-
-##### Render Parameters
-
-If checked, all parameters used to create this projection will be
-written into a margin in the saved pixel image of the projection
-
-#### Measurements
-
-This tabs contains a list of measurement about the current
-structure. The buttons on the bottom allow to compute some
-quantities. Depending on the choice of the dropdown menue on the
-bottom left it computes the latte for the entire slice or just for a
-single, primitive unit cell.
-
-Note, that the measurements can only be accurate down to a couple of
-voxel sizes. As a help to judge this, the dimension of the voxels used
-to compute the quantities are listed below the tables containing the
-measurement quantities.
-
-The software does *NOT* use the resolution from the parameters tab,
-but rather a predefined resolution for which the algorithm have the
-best cost-yield efficancy. They may be tuned in the config file found
-in the same directoy as the binary.
-
-#### Batch creation
-
-This tab allows you to automate bulk creation of projections. You can
-provide parameter list ( provide a list of comma sperated values,
-e.g. 1,2,3,4, ) or a range ( start:stop:step, e.g. 0:1:0.2 will sweep
-through the the value 0,0.2,0.4,0.6,0.8.1 ). Surface type only accept
-strings of the options provided in the dropdown menue in the parameter
-tab. The surface control parameter will be the same as chosen in the
-parameter tab. So if you chose "level-set" in the parameter tab, the
-same parameter will be presented in the bulk tab.
-
-All files will be name using a prefix and an incremental integer. If
-you chose prefix as "projection" the files will be called
-"projection_1.png", "projection_2.png", "projection_3.png", .... An
-overview file called "[prefix]_summary.txt" will be generated
-containing a list of the parameters used in each file.
-
-The option "render parameters" writes the parameters in the marign of
-the projections. In its basic form only the parameters which will
-differ between two projections will be written, enabling the option
-"render all parameters" will write *ALL* relevant paramters in the
-margins.
-
-#### Export
-
-This tab is not needed for the usage of SPIRE. However, it allows you
-to export the 3D voxel array to a text file with the following
-structure: ```pos_x pos_y pos_y marked? channel_number``` You can use
-this file to further analyse or visualise the three dimensional
-structure in the slixe
-
-## Config File
-
-There is a small config file, called ```global_settings.conf ``` in
-which some advanced options can be set to. The file needs to be placed
-in the same directory as the executable binary. If it is not found,
-standard values will be used. The options with a short description is
-listed in the config file. Only change this if you are sure what you
-are doing!
+GPLv3, like the original SPIRE. All original copyright notices are kept. The bundled IML library and
+the other third-party licences are in [`licenses/`](licenses/).
