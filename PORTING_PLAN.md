@@ -19,7 +19,7 @@ The plan describes the work only. No code is written yet.
 | **T1 bit-exact** | `exact` engine: voxel positions (`points`, float32), `grid`, `channel`, squared distance map, `projection` (float32), 8-bit image bytes, PNG pixel data, parameter files, batch summary files, voxel-face surface areas, volumes | Identical arrays and bytes on the same platform (x86-64, glibc libm) as a reference C++ build |
 | **T2 numeric** | CGAL surface areas, percolation thresholds and skeletons when the order of equal-distance ties differs, legend-rendered PNGs (font rasterisation) | Within stated tolerances, e.g. area ±0.5 %, threshold ±1 voxel |
 | **T3 behavioural** | GUI, threading, dialogs, post-processing noise (time-seeded in C++, so not reproducible even there) | Same controls, ranges, defaults, order of operations and outputs |
-| **C** | `continuous` engine | Same parameters, orientation and pixel grid as `exact`. Images agree with `exact` to correlation > 0.9 at default settings (the check `tools-png` already uses against `fixtures/spire_gyroid_211.png`). |
+| **C** | `continuous` engine | Same parameters, orientation and pixel grid as `exact`. Images agree with `exact` to correlation > 0.9 at default settings. (`tools-png` already runs this check, at non-default test parameters, against `fixtures/spire_gyroid_211.png`, an image from the C++ batch tool.) |
 
 Every feature in the C++ code gets a row in the feature matrix (§11) with its tier.
 
@@ -34,15 +34,15 @@ Every feature in the C++ code gets a row in the feature matrix (§11) with its t
 | `surface_areas_tables.hpp` | 190 | Level ↔ volume-proportion lookup tables (G, D, P, I-WF, Lonsdaleite; identity for rods) | `spire.core.tables` (generated) |
 | `vec_mat_math.hpp`, `auxiliary.hpp` | 470 | 3×3 maths, rotations, Rodrigues, string helpers | `spire.core.linalg` (tiny; plain floats, no NumPy, for exact operation order) |
 | `ext_libs/iml-1.0.5` (`kernelLong`) | — | Integer kernel of `(h k l)` → in-plane lattice vectors, **without** LLL (`reduce = 0`) | `spire.core.lattice.kernel_long` (pure Python port of the 1×3 case) |
-| `distance_transform.{hpp,cpp}` | 860 | Felzenszwalb–Huttenlocher separable squared EDT in float32 (periodic and non-periodic, anisotropic), max-radius-covering transform | **Rust** `spire_kernels::edt` |
-| `homotopic_thinning.{hpp,cpp}` | 475 | Priority-queue homotopic thinning, 26/6 simple-point test | **Rust** `spire_kernels::thinning` |
+| `distance_transform.{hpp,cpp}` | 860 | Felzenszwalb–Huttenlocher separable squared EDT, float32 storage with double intermediates (periodic and non-periodic, anisotropic), max-radius-covering transform | **Rust** `spire_kernels::edt` |
+| `homotopic_thinning.{hpp,cpp}` | 475 | Priority-queue homotopic thinning; non-standard simple-point test (6/26 components, background also in N26, signed-value equality) — port literally, not via a standard lookup table | **Rust** `spire_kernels::thinning` |
 | `percolation_analysis.{hpp,cpp}` | 745 | Hoshen–Kopelman clusters, percolation threshold by dilation sweep | **Rust** `spire_kernels::percolation` |
 | `iterable_voxel.{hpp,cpp}` | 556 | Periodic neighbour navigation, z-fastest layout | Rust (internal) + NumPy helper for Python references |
 | `img_manip.{hpp,cpp}`, `img_out.{hpp,cpp}` | 700 | Blur, noise, grains, image mixing, PNG/PGM I/O | `spire.imaging` (NumPy; hot convolution optionally in Rust) |
-| `svglib.hpp`, `drawme.{hpp,cpp}`, `slice_orientation_visualisation.*` | 670 | SVG orientation sketch | `spire.gui.orientation_svg` (string builder, same output) |
+| `svglib.hpp`, `drawme.{hpp,cpp}`, `slice_orientation_visualisation.*` | 890 | SVG orientation sketch | `spire.gui.orientation_svg` (string builder, same output) |
 | `batch_lib.{hpp,cpp}`, `batch_tool.cpp` | 1 000 | Parameter sweeps, random mode, summary files, CLI | `spire.batch`, `spire.cli.batch` |
 | `qt_gui.*`, `qt_sp.*`, `qt_main.cpp`, `sp_gui_tooltips.h` | 3 900 | Qt5 GUI, four worker threads, legend rendering | `spire.gui` (PySide6) |
-| `global_settings.hpp`, `global_settings.conf` | 140 | Config parser and keys | `spire.config` |
+| `global_settings.hpp`, `global_settings.conf` (repo root) | 170 | Config parser and keys | `spire.config` |
 | `get_channel_proportions.cpp` | 170 | Generator for the lookup tables | `spire.cli.channel_proportions` |
 | `lookuptable_builder.cpp`, `minimal_terminal.cpp` | 220 | Dead code (not in CMake / stub) | Not ported. The OFF-mesh export idea is covered by the continuous engine's mesh export. |
 | CGAL advancing-front reconstruction | — | Membrane surface area | `spire.measure.area_cgal` (optional dependency, see §6.4) |
@@ -90,8 +90,11 @@ tools/golden/            C++ harness that dumps internal arrays (test-only, link
 membranes[(dist, width)…], channel_filled[…]`. Derived state (`a, inv_a, A_dir, A_rec, theta, phi, b1, b2,
 alpha, uc_dim_in_orientation, n_points_y, dx, dy, dz`) is recomputed by one function `derive(params)`. That
 function mirrors `update_geometry()` and its call order exactly, because some quirks depend on it:
-`n_points_y = int(n_points_x * L[1]/L[0])` is recomputed on every geometry update, and the
-`set_n_points_z_to_unitcell` bug writes `dy` instead of `dz`.
+`n_points_y = int(n_points_x * (L[1]/L[0]))` (this grouping; `val <= 0` → `n_points_y = 1` and throw) is
+recomputed on every geometry update, then `dx, dy, dz = L/n_points`. The `set_n_points_z_to_unitcell` bug
+(writes `dy` instead of `dz`) is **not** part of `update_geometry`; it lives in that setter, which the GUI
+measurement set-up and the table generator call. The next `update_geometry` recomputes `dy`/`dz`, so it only
+matters if something reads `dy` in between. The setter is ported as-is in `params.py`.
 
 **Engine interface.**
 
@@ -118,11 +121,12 @@ images line up pixel for pixel.
 ### 3.1 Lattice and orientation (T1)
 
 1. **`update_a`**: `a = uc_scale · unitcell_dim[type]` (Lonsdaleite `{1, √3, 1.732692}`),
-   `inv_a = 2π/a`, `A_dir = diag(a)`, `A_rec` from cross products divided by the triple product
-   (same formula, so the same rounding).
+   `inv_a = 2π/a`, `A_dir = diag(a)`, `A_rec` from cross products **multiplied by**
+   `scale = 1.0/triple_product` (not divided by the triple product: the rounding differs).
 2. **`kernel_long(h, k, l)`**: port the 1×3 path of IML `nullspace.c::kernelLong(1, 3, A, &K, 0)`.
-   `tools-png/_spire.py::spire_kernel` is already a closed-form version, verified against IML for
-   9 hkl values and used for hkl in −6…6. The GUI allows −500…500, so:
+   `tools-png/_spire.py::spire_kernel` is already a closed-form version. Its committed test checks it against
+   9 IML results (`tests/test_tools.py`); the docstring also claims a check for every hkl in −6…6, but no such
+   test exists, and the tool itself does not bound hkl. The GUI allows −500…500, so:
    * write a direct port of the IML code path (echelon form → kernel basis, no LLL) as the reference;
    * keep the closed form as the fast path;
    * build IML from `ext_libs/` with `cffi` in the test environment and compare all three for
@@ -150,7 +154,7 @@ images line up pixel for pixel.
 ### 3.2 Level sets (T1)
 
 * Gyroid, Diamond, Primitive and I-WF are short closed forms. Port them with the same operand order.
-* Lonsdaleite (7 terms), β-M (~130 terms) and Σ⁺ (~40 terms) are long Fourier sums.
+* Lonsdaleite (7 terms incl. the constant), β-M (124 terms) and Σ⁺ (122 terms) are long Fourier sums.
   **Generate** `_fourier_tables.py` from `level_sets.cpp` with a small parser (a regex over the
   `±coef*trig(n*freq*x)*…` products). Keep the **source term order**, because double addition is not
   associative. Evaluate them as an explicit left-to-right sum over terms (NumPy loop over ~130 terms
@@ -171,8 +175,11 @@ images line up pixel for pixel.
 Generate `tables.py` from `surface_areas_tables.hpp`. Rebuild each `std::map` with **first-insert-wins**
 de-duplication (initializer-list semantics), then sort. `get_level` / `get_prop` use `upper_bound`
 semantics with end clamping. Rods (`Beta-M`, `Sigma-P`) fall back to `GENERAL_INV` (identity on
-−1…1) with a warning, as in C++. Note that `tools-png` uses `np.interp` over the *undeduplicated* lists.
-That matches only where there are no duplicates, so the shared module replaces it.
+−1…1) with a warning, as in C++. `tools-png` stores only the forward (`*_SURFACE_VOL`) tables for G/D/P,
+already de-duplicated first-insert-wins, so its `level_from_volume` matches `get_level` (up to
+`np.interp` vs `upper_bound` at exact knots). Its `volume_from_level` reverses the forward table instead of
+using `*_SURFACE_VOL_INV`, so it lacks the INV plateau points (e.g. G `{-3.4…-1.6, 1}`, P `{3.2, 0}`) and
+differs from C++ `get_prop` there. The shared module (both tables, all surfaces) replaces it.
 
 ### 3.4 Image output (T1)
 
@@ -194,8 +201,11 @@ Also provide the ASCII PGM (P2) writer from `img_out.cpp`.
   checked by tests.
 * `read_parameters`: accept the same input, including the `<membranes>` block and the comment/space rules.
   It then calls `update_geometry` and `compute_projection`, as C++ does.
-* `global_settings.conf`: same keys and semantics. The C++ batch tool opens the misspelled
-  `global_settins.conf`, so it always uses defaults (`res_* = 76`). The port reproduces this only behind
+* `global_settings.conf`: same keys and semantics. The C++ batch tool (`batch_tool.cpp:409`) and the table
+  generator (`get_channel_proportions.cpp:33`) open the misspelled `global_settins.conf`, so they always use
+  the built-in defaults; only the GUI (`qt_main.cpp`) reads the real file. The only setting these tools use
+  is `level_min_width`, whose default (0.05) equals the shipped value, so the typo has no visible effect with
+  the shipped config; it matters only if a user edits `level_min_width`. The port reproduces this only behind
   `--compat-config-typo`; by default it reads the real file and says so in the docs.
 
 ---
@@ -204,28 +214,34 @@ Also provide the ASCII PGM (P2) writer from `img_out.cpp`.
 
 Pipeline, one function per C++ step, same order:
 
-1. `update_containers`: allocate `grid`, `channel` (int16) and `projection` (float32), zeroed.
+1. `update_containers`: resize `grid`, `channel` (int16) and `projection` (float32); only `projection` is
+   zeroed here. `grid` is zeroed in `compute_projection` after `set_up_points`; `channel` is never zeroed
+   (`set_grid` overwrites every element). Output is the same as allocating all three zeroed.
 2. `set_up_points`: §3.1.6.
 3. `set_grid`:
    1. `level = f(points)`. Set `grid = 1` where `c − w < level ≤ c + w` (`w = level_min_width`,
       default 0.05). Set `channel = −1` where `level > c`, else `+1`.
-   2. **EDT #1** (non-periodic) on `grid`. This must be the **Felzenszwalb–Huttenlocher port in float32**,
-      including the quirks:
+   2. **EDT #1** (non-periodic) on `grid`. This must be the **Felzenszwalb–Huttenlocher port with float32
+      storage**; the intersection `s` and the envelope evaluation are computed in double (`pixsize` is a
+      double) and rounded to float on store, so a pure-f32 kernel is not bit-faithful. Quirks:
       * the background cost is `max = max(n)·max(px)·10`. That value is **not squared and not ∞**, so
         squared distances saturate there, which can change channel assignment for far membranes;
       * the three passes in the order z → y → x with repacking;
       * the intersection formula as written;
-      * `±p·FLT_MAX` envelope bounds;
+      * initial envelope bounds `±float(p)·FLT_MAX`, evaluated in float, so they are ±inf for p > 1; every
+        bound added later is plain `FLT_MAX`;
       * periodic mode's `int(0.5N)` versus `round(0.5N)` asymmetry for odd N.
       SciPy's `distance_transform_edt` is **not** acceptable here: it is exact, but it lacks the sentinel
       saturation and uses float64.
-   3. Membrane boundaries `mem_pos = sorted({d ± w/2} ∪ {−DBL_MAX, +DBL_MAX})`. Then
+   3. Membrane boundaries `mem_pos = sorted([d ± w/2] + [−DBL_MAX, +DBL_MAX])`, a sorted **list that keeps
+      duplicates** (touching membranes give empty intervals that still consume an id). Then
       `channel = sign · (id+1)`, where `id` is the first interval with
       `mem_pos[id] ≤ sign·sqrt(d²) < mem_pos[id+1]`. `sqrt` is taken in double on a float input.
    4. Secondary marking: main membrane `sqrt(d²) < 0.5·w0`. For each further membrane, distance in
       `(|d| − w/2, |d| + w/2)` (open interval) on the matching side. **Keep the C++ side convention:**
       `d ≥ 0` membranes go with `channel > 0`, i.e. the `f ≤ c` side.
-   5. **EDT #2** on the updated grid. The projection does not use it, but measurements do.
+   5. **EDT #2** on the updated grid. Nothing downstream reads it: percolation and networks run their own
+      EDT on `dt` and overwrite it, volumes and areas use none. Port it for the `dist2` dump/export only.
 4. Channel colouring: loop over `channel_filled`. Even index: if the flag ≠ 0, set the channel to 1.
    Odd index: if the flag ≠ 1, set it to 0. Same order (`set_channel_color` also rewrites
    `channel_filled[id−1]`).
@@ -243,11 +259,11 @@ dispatch on `what`:
 
 | Measurement | C++ | Port | Tier |
 |---|---|---|---|
-| Volumes | count × `dx·dy·dz` per `abs(channel)` | NumPy `bincount` (summation order: accumulate in index order to be bit-exact, `math.fsum` is *not* the same; use a Rust or `np.add.reduce` sequential loop) | T1 |
+| Volumes | `volumes[abs(channel)−1] += dx·dy·dz` per voxel (repeated addition, not count × volume) | NumPy `bincount` (summation order: accumulate in index order to be bit-exact, `math.fsum` is *not* the same; use a Rust or `np.add.reduce` sequential loop) | T1 |
 | Areas (no CGAL) | face counting against 6 periodic neighbours for even channels | NumPy `roll` comparisons, sequential sum of the face areas in voxel order | T1 |
-| Areas (CGAL) | AFSR on surface points + mt19937 jitter (default seed 5489, `normal_distribution` = libstdc++ Marsaglia polar with caching) | §6.4 | T2 |
-| Percolation | EDT (periodic or not) → `percolation_analysis` per channel; filled channel → 0; max pore radius = max sqrt(d²) in channel | Rust | T1 when tie order matches, else T2 |
-| Networks | EDT (periodic) → homotopic thinning of channels 1 and N; min diameter | Rust | T2 (tie order of `std::multimap` × `unordered_set` iteration is implementation-defined) |
+| Areas (CGAL) | AFSR on surface points + mt19937 jitter: the generator is re-created (default seed 5489) for every membrane; three `normal_distribution` objects (σ = 1e-4·dx/dy/dz), each with its own Marsaglia cached value, draw x, y, z interleaved per point from one generator | §6.4 | T2 |
+| Percolation | EDT (periodic or not; the flag only reaches the EDT, cluster labelling is always non-periodic) → `percolation_analysis` for odd (non-membrane) channel ids `2i+1`; filled channel → 0; returns `2·threshold` (a diameter); max pore radius = max sqrt(d²) in channel. Distances are de-duplicated in an ordered `std::set`, so there is no implementation-defined tie order. `threshold` is uninitialised if nothing percolates or no voxel has d² > 0 | Rust | T1 |
+| Networks | EDT (periodic) → homotopic thinning of channels 1 and `membranes.size()+1`; `get_minimal_channel_diameter` returns the minimum sqrt(d²) on the skeleton, i.e. a **radius** despite its name (no ×2) | Rust | T2 (tie order of `std::multimap` × `unordered_set` iteration is implementation-defined) |
 | Max-radius-covering, width distribution, surface points (6/18/26) | | Rust / NumPy | T1 |
 
 The UC-versus-slice option (`set_slice_to_primitive_uc` → hkl 001, `L = a`, position 0) and the
@@ -260,10 +276,10 @@ The UC-versus-slice option (`set_slice_to_primitive_uc` → hkl 001, `L = a`, po
 | EDT sentinel saturates large distances | replicate | n/a (true distances) |
 | `set_n_points_z_to_unitcell` writes `dy` | replicate | — |
 | `set_n_points_z(≤0)` sets 50 and throws; `set_n_points_z_to_unitcell` error path sets `n_points_y = 50` | replicate | — |
-| `get_parameter("membrane_width")` without a membrane at 0 → UB | return NaN and warn | — |
+| `get_parameter` has no final `return`: `"membrane_width"` without a membrane at 0, and any unrecognised name → UB | return NaN / raise, and warn | — |
 | batch range with negative step never terminates | raise an error instead (replicating a hang is pointless) | — |
-| `set_random_parameters` dist ∉ {0, 1} → uninitialised | raise | — |
-| `get_percolation_threshold` returns an uninitialised value if never percolating | return 0 and warn | — |
+| `set_random_parameters`: misplaced bracket `int(v == 1)`, so `int(v) == 0` (any v in (−1, 1)) → uniform, exactly 1.0 → normal, anything else → uninitialised | replicate the uniform/normal mapping, raise otherwise | — |
+| `get_percolation_threshold` returns an uninitialised value if never percolating, or if no voxel has d² > 0 | return 0 and warn | — |
 | Constant image → NaN cast | pin to the observed value | — |
 | GUI "UC scale z" never enabled (no "Wurtzite" surface) | replicate by default; an option enables it for Lonsdaleite | same |
 | `--filled_channels` length check counts numbers, not pairs | replicate in the `SPIRE_batch_tool` compatibility CLI, document | fixed in the new `spire batch` CLI |
@@ -277,29 +293,30 @@ a port of SPIRE's orientation, the volume tables for G/D/P, parameter-file parsi
 
 1. **Surface seeds:** sample `f − c` on a grid padded by `reach`, then take the marching-cubes vertices of
    `f = c`.
-2. **Exact signed distance** at every node: k-d tree (`cKDTree`, `distance_upper_bound = reach`) to the
-   nearest vertex, then `_refine`: 3 rounds of {2 Newton projections onto `f = c`, tangent-plane step
+2. **Signed distance, capped at `reach`** at every node: k-d tree (`cKDTree`, `distance_upper_bound = reach`)
+   to the nearest vertex (nodes with no vertex within `reach` get `reach`); the result is the minimum of that
+   vertex distance and `_refine`: 3 rounds of {2 Newton projections onto `f = c`, tangent-plane step
    towards the query point}, then 2 final Newton steps. Sign `+` where `f ≤ c`, as in SPIRE.
 3. **Implicit solid:** the filled `[lo, hi]` intervals of signed distance, built from membranes and
    `filled` and merged where they touch, combined as `φ = min_i max(lo_i − s, s − hi_i)`. Intersect with
    the slice box.
 4. **Projection:** `(φ < 0).sum(axis=z)`. **Mesh:** marching cubes on the boxed field → trimesh clean-up,
-   loose-piece removal, Taubin smoothing with box faces fixed, guarded quadric decimation, axis flip so
+   loose-piece removal, Taubin smoothing with box-face vertices constrained to slide within their face, guarded quadric decimation, axis flip so
    that +Z top view = SPIRE image.
 
 Work needed to turn this into a full SPIRE engine:
 
 | # | Task | Notes |
 |---|---|---|
-| B1 | Move `_spire.py` into `spire.engines.continuous`, splitting off what `spire.core` already provides (orientation, tables, level sets, param-file parsing) | `tools-png` keeps its copy for now (its boundary test allows only `mister_plis.toolkit` imports). Later it can vendor or depend on `spire`. |
+| B1 | Move `_spire.py` into `spire.engines.continuous`, splitting off what `spire.core` already provides (orientation, tables, level sets, param-file parsing) | `tools-png` keeps its copy for now. Its boundary test (`tests/test_boundary.py`) only rejects `mister_plis.*` modules other than `mister_plis.toolkit` and absolute `tools.*` imports; a third-party `spire` import would pass. Later it can vendor or depend on `spire`. |
 | B2 | All 7 surfaces | Value and gradient from the generated term tables (§3.2). The Newton/foot-point code is surface-agnostic once `f` and `∇f` are pluggable. |
 | B3 | Non-cubic cells (Lonsdaleite) | `spire_frame` currently assumes `A_rec · hkl ∝ hkl`. Use the shared general frame (§3.1.5); `level_set(…, a)` takes a 3-vector. |
-| B4 | **Same pixel grid as `exact`** | `tools-png` samples cell centres `−L/2 + (j + ½)h` with `n = ceil(L/voxel)`. SPIRE samples `−L/2 + j·dx` with `n_points_x` given and `n_points_y = int(n_x·Ly/Lx)`. Make the grid a parameter: `grid="spire"` (default in the app: same `n_points`, same node positions, so the two engines can be diffed pixel by pixel) or `grid="centered"` (the `tools-png` behaviour, used for meshing). |
+| B4 | **Same pixel grid as `exact`** | `tools-png`'s `build_mesh` samples cell centres `−L/2 + (j + ½)h`. SPIRE samples `−L/2 + j·dx` with `n_points_x` given and `n_points_y = int(n_x·(Ly/Lx))`. Make the grid a parameter: `grid="spire"` (default in the app: same `n_points`, same node positions, so the two engines can be diffed pixel by pixel) or `grid="centered"` (the `tools-png` `build_mesh` behaviour: `n = max(2, ceil(L/voxel))`, spacing `h = L/n`; `build_surface` instead puts nodes on the box faces, `linspace(−L/2, L/2, n+1)`). |
 | B5 | Projection modes | (a) `count`: number of solid nodes per column, like SPIRE; (b) `supersample=k`: k sub-nodes per voxel along z (and optionally in-plane) for an anti-aliased image; (c) `ray`: the exact path length through the solid per pixel ray, from 1-D root finding of `s(t) = lo_i, hi_i` along the column using the smooth distance field. (c) is the "true" projection and does not depend on `n_z`. Image scaling still goes through §3.4 so LIN/LOG/invert behave identically. |
 | B6 | Channel labels for measurements | `channel = sign · (interval index + 1)` from the signed distance and `mem_pos`, the same convention as the exact engine. Then every measurement in §4.1 runs unchanged on continuous output. |
 | B7 | Continuous measurements (better than voxel counting) | Volumes: integrate the solid fraction from the distance field (with sub-voxel coverage `clip(½ − s/h, 0, 1)`). Areas: area of the marching-cubes mesh of each membrane's faces, clipped to the box. **This replaces CGAL entirely.** Percolation: the same percolation algorithm on the continuous distance field sampled on the grid (a true distance to the *surface*, not to a voxelised shell). Max pore radius: max of `s` in the channel. |
 | B8 | Performance | The k-d tree + refinement is O(N log M) and vectorised. Default view (150 × 150 × 75 ≈ 1.7 M nodes) is ~1–3 s in NumPy. The Rust kernel adds `refine_foot_points` (rayon) if profiling shows the Newton loop dominating. Autoupdate in the GUI uses a coarse preview grid first. |
-| B9 | Mesh / 3D export | `build_mesh`, `build_surface` (sheet at offset), `finish_mesh`, `finish_surface` move over unchanged, plus STL/OBJ/PLY/GLB export and the optional plotly preview. Exposed in the GUI Export tab and the CLI (`spire mesh …`). |
+| B9 | Mesh / 3D export | `build_mesh`, `build_surface` (sheet at offset), `finish_mesh`, `finish_surface` move over unchanged from `_spire.py`. STL/OBJ/PLY/GLB export (`FORMATS`) and the plotly preview live in `spire_model.py` (which depends on `mister_plis.toolkit`) and are re-implemented. Exposed in the GUI Export tab and the CLI (`spire mesh …`). |
 
 **Expected differences from `exact`, by design (documented in the user guide):**
 
@@ -318,7 +335,9 @@ Work needed to turn this into a full SPIRE engine:
 ### 6.1 Budget
 
 The GUI default is `sp`: x = 150, z = 75 (y follows the aspect ratio, ~150 for a square slice), about
-1.7 M voxels. The maximum is 600 × 600 × 250 = 90 M voxels. Measurements default to 76³ = 0.44 M voxels.
+1.7 M voxels. The maximum is 600 × 600 × 250 = 90 M voxels. Measurements copy the GUI resolution; the shipped
+config overrides only percolation (`res_measure_perc = 76`; vol/area are −1), and the network measurement
+hard-codes x = 76. y and z follow the unit cell, so 76³ = 0.44 M voxels in the cubic primitive-cell case.
 Target: a default projection in **< 0.5 s** (`exact`) and < 3 s (`continuous`), and a 76³ percolation
 measurement in < 2 s.
 
@@ -328,7 +347,7 @@ measurement in < 2 s.
 | Level-set eval, β-M (130 terms) | minutes | ~2 s | ~0.4 s | Rust for both, with a NumPy fallback |
 | FH EDT 3D float32 | ~60 s | not vectorisable as written | ~0.05 s | **Rust** |
 | Channel assignment, marking, projection | ~10 s | 0.05 s | — | NumPy |
-| Percolation (re-cluster for every distinct distance value: O(#d · N)) | hours | — | seconds | **Rust**: same algorithm for parity, plus an optional fast mode (union-find with a sorted-distance sweep, O(N α(N)), same result when no ties) |
+| Percolation (re-cluster for every distinct distance value: O(#d · N)) | hours | — | seconds | **Rust**: same algorithm for parity, plus an optional fast mode (union-find with a sorted-distance sweep, O(N α(N)); equal only if it keeps non-periodic labelling and the "one cluster percolates in x, y and z at once" criterion) |
 | Homotopic thinning (BFS per point) | hours | — | seconds | **Rust** |
 | Voxel-face area, volumes, surface points | ~10 s | 0.02 s | — | NumPy |
 | Gaussian blur (full 2-D 6σ+1 kernel, periodic) | slow | `scipy.ndimage.convolve(mode='wrap')` ≈ exact in float64 | — | NumPy/SciPy, then the truncating cast; verify bit equality |
@@ -346,7 +365,7 @@ justified: the GUI, batch logic, I/O and meshing are not hot paths.
 * Modules:
   * `edt` (`edt_sq_f32(grid, dims, spacing, periodic) -> f32[]`, bit-faithful);
   * `mrct`;
-  * `percolation` (`threshold(channel, dist2, dims, ch_id, periodic)`, plus `clusters`);
+  * `percolation` (`threshold(channel, dist2, dims, ch_id)` — labelling is non-periodic as in C++; periodicity enters only via the EDT — plus `clusters`);
   * `thinning` (`skeleton(channel, dist2, dims, ch_id)`);
   * `voxels` (`points_and_levels(params…) -> (f32 points?, f64 levels)` with the accumulated loops);
   * `neighbours` (6/18/26 in C++ order).
@@ -358,8 +377,9 @@ justified: the GUI, batch logic, I/O and meshing are not hot paths.
 
 ### 6.3 Determinism in thinning and percolation
 
-The C++ thinning pops a `std::multimap<float, int>`. Equal keys pop in insertion order, and insertion
-order comes from iterating an `std::unordered_set<int>`, which is libstdc++-specific. Two options:
+The C++ thinning pops a `std::multimap<float, int>` keyed by `sqrt(d²)`. Equal keys pop in insertion order.
+The initial seeding iterates an `std::unordered_set<int>` (libstdc++-specific order); points re-queued after
+a deletion come from the deterministic 26-neighbour vector. Two options:
 1. emulate libstdc++'s `unordered_set<int>` iteration (identity hash, bucket count growth by prime
    policy, insertion at bucket heads). This is doable and deterministic, but fiddly;
 2. treat skeletons as T2: compare topology (component and loop counts, Euler characteristic) and
@@ -390,7 +410,8 @@ A one-to-one rebuild of `qt_gui.cpp` / `qt_sp.cpp`, using `QtWidgets` + `QtSvgWi
   Replicated quirks:
   * the initial value-spinbox range is 0–99.99 until the control combo changes;
   * the UC-z spinbox maximum is 99.99;
-  * membrane row 0 is forced to `d = 0` and `w ≥ 0.02` with the same message;
+  * membrane row 0: if `d ≠ 0` or `w < 0.02`, both are reset to `d = 0, w = 0.02` (even a valid larger
+    width) with the same message;
   * "Fill in projection" checkboxes are labelled `Channel i` / `Membrane i`;
   * X resolution 1–600, Z resolution 1–250;
   * Invert is checked by default.
@@ -413,7 +434,7 @@ A one-to-one rebuild of `qt_gui.cpp` / `qt_sp.cpp`, using `QtWidgets` + `QtSvgWi
   minimum 25 → scale, columns = `max(1, w/max_word_width)`, rows, `1.2·pixsize` row height,
   nearest-neighbour `scaledToHeight`). Use Qt's `QPainter` with the default font and `AllLowercase`.
   T2 because fonts differ by platform.
-* **Status bar:** the same five fields and the HTML-coloured base-vector legend.
+* **Status bar:** the same six permanent fields (uc, orientation, pixel size, uc-orientation legend, measurement status, projection status) and the HTML-coloured base-vector legend.
 
 ---
 
@@ -496,9 +517,9 @@ Parameter matrix (about 400 cases, ~200 MB, stored with Git LFS or regenerated i
 3. **Rust ↔ Python reference:** Hypothesis property tests on random small grids (periodic and not,
    anisotropic spacing, odd and even sizes).
 4. **Continuous engine:**
-   * port the existing `tools-png` tests: orientation versus IML, frame orthonormality, projection versus
-     `spire_gyroid_211.png` with correlation > 0.9 and the mirror check < 0.3, watertight meshes, sheet
-     validity;
+   * port the existing `tools-png` tests: orientation versus IML (9 cases), frame orthonormality, projection
+     versus `spire_gyroid_211.png` with correlation > 0.9 and the 180°-rotation check (`proj[::-1, ::-1]`)
+     < 0.3, watertight meshes, sheet validity;
    * add: all 7 surfaces produce closed meshes; exact signed distance versus brute-force dense
      sampling ±1 % of the voxel size; continuous volumes versus the C++ tables (±0.5 %).
 5. **Cross-engine convergence:** at increasing resolution, the per-pixel mean absolute difference between
@@ -546,7 +567,7 @@ measurements and the GUI. M5 can run in parallel with M3/M4.
 |---|---|---|---|---|
 | 7 surface level sets | `level_sets.cpp` | `core.level_sets` | T1 | ☐ |
 | Vol-prop ↔ level tables | `surface_areas_tables.hpp` | `core.tables` | T1 | ☐ |
-| θ/φ, kernel, b1/b2, α, periodicity | `surface_projection.cpp` 381–1105 | `core.lattice` | T1 | ☐ |
+| θ/φ, kernel, b1/b2, α, periodicity | `surface_projection.cpp` 381–466, 975–1177 | `core.lattice` | T1 | ☐ |
 | Voxel positions | `set_up_points` | `engines.exact` + Rust | T1 | ☐ |
 | Grid / channel / membranes | `set_grid` | `engines.exact` | T1 | ☐ |
 | Channel fill colouring | `compute_projection`, `set_channel_color` | `engines.exact` | T1 | ☐ |
@@ -554,12 +575,12 @@ measurements and the GUI. M5 can run in parallel with M3/M4.
 | LIN/LOG/invert 8-bit image, PNG, PGM | `get_image`, `write_png`, `img_out` | `core.image` | T1 | ☐ |
 | Parameter file write/read | `write/read_parameters` | `core.paramfile` | T1 | ☐ |
 | Config file | `global_settings.hpp` | `config` | T1 | ☐ |
-| Setters with clamps and messages, set/get by name | `surface_projection.cpp` 1700–2175 | `params` | T1 | ☐ |
+| Setters with clamps and messages, set/get by name | `surface_projection.cpp` 1720–2175 | `params` | T1 | ☐ |
 | Set slice to UC / primitive UC | `set_slice_to_uc(0.1)`, `set_slice_to_primitive_uc` | `core.lattice` | T1 | ☐ |
 | Merge adjacent channels | `merge_adjacent_channels` | `measure` | T1 | ☐ |
 | Volumes | `compute_volume` | `measure` | T1 | ☐ |
 | Areas: voxel faces / CGAL / mesh | `compute_surface_area` | `measure` | T1 / T2 / C | ☐ |
-| Percolation threshold (periodic / not), max pore radius | `compute_percolation_threshold` | Rust + `measure` | T1/T2 | ☐ |
+| Percolation threshold (periodic / not), max pore radius | `compute_percolation_threshold` | Rust + `measure` | T1 | ☐ |
 | Topological network, min channel diameter, width distribution | `compute_channel_network` … | Rust + `measure` | T2 | ☐ |
 | Max-radius-covering transform | `distance_transform::compute_max_radius_covering` | Rust | T1 | ☐ |
 | Exports: grid, surface points, network, mrct | `print_*` | `cli export`, GUI Export | T1 | ☐ |
@@ -594,5 +615,5 @@ measurements and the GUI. M5 can run in parallel with M3/M4.
    into the port is relicensed GPLv3 by its owner (same author). PySide6 is LGPL, which is compatible.
 8. **Open question for the owner:** should `tools-png`'s *SPIRE 3D model* tool eventually import
    `spire.engines.continuous` instead of carrying `_spire.py`? That would extend the MISTER PLIS
-   tool to all 7 surfaces for free, but it adds a dependency that the `tools-png` boundary test currently
-   forbids. Proposed: decide after M5.
+   tool to all 7 surfaces for free. The `tools-png` boundary test would allow it (it only polices
+   `mister_plis.*` and `tools.*` imports), but it adds an external dependency. Proposed: decide after M5.
