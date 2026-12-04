@@ -1,7 +1,8 @@
 name: CI
+# Manual only (Actions tab -> CI -> Run workflow): the owner does not want CI on every push.
+# Run the same checks locally: ruff, mypy, cargo clippy, pytest (README -> Developing the Python port).
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   lint:
