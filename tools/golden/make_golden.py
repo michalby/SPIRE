@@ -72,6 +72,23 @@ def default_cases() -> list[dict]:
     for t in (0, 1, 2):
         cases.append(dict(type=t, h=0, k=0, l=1, width=1, height=1, thickness=1, nx=24, nz=24,
                           mem="0,0.1,0.3,0.05", measure="vol,area,perc,perc_periodic"))
+    meas = "vol,area,perc,perc_periodic"
+    # merged channels (fills without a membrane in between), a filled first channel, tilted slices,
+    # the other surfaces and non-cubic voxels
+    cases.append(dict(type=0, nx=24, nz=24, width=1, height=1, thickness=1, mem="0,0.1,0.3,0.05",
+                      fill="0,1,1,1,0", measure=meas))
+    cases.append(dict(type=1, nx=24, nz=24, width=1, height=1, thickness=1, mem="0,0.08,0.25,0.04",
+                      fill="1,1,0,1,0", measure=meas))
+    cases.append(dict(type=2, h=1, k=1, l=0, width=1.5, height=1.0, thickness=0.6, nx=30, nz=12,
+                      mem="0,0.06", measure=meas))
+    cases.append(dict(type=3, nx=20, nz=20, width=1, height=1.732, thickness=1.7327, mem="0,0.05",
+                      measure=meas))
+    cases.append(dict(type=4, nx=24, nz=24, width=1, height=1, thickness=1, mem="0,0.05,-0.2,0.04",
+                      measure=meas))
+    cases.append(dict(type=5, nx=20, nz=20, width=1, height=1, thickness=1, mem="0,0.05", measure=meas))
+    cases.append(dict(type=6, nx=20, nz=20, width=1, height=1, thickness=1, mem="0,0.05", measure=meas))
+    cases.append(dict(type=0, h=1, k=1, l=1, width=1.2, height=0.8, thickness=0.5, nx=28, nz=10,
+                      vol_prop=0.3, mem="0,0.04,0.15,0.03", measure=meas))
     return cases
 
 

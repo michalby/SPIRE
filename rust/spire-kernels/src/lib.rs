@@ -10,6 +10,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
 pub mod edt;
+pub mod mrct;
 #[rustfmt::skip]
 pub mod fourier_tables;
 pub mod voxels;
@@ -125,6 +126,22 @@ fn level_at(surface: u8, x: f64, y: f64, z: f64, inv_a: [f64; 3]) -> f64 {
     voxels::level(surface, x, y, z, inv_a)
 }
 
+/// `distance_transform::compute_max_radius_covering`; `dims` = [nx, ny, nz], `pix` = [dx, dy, dz].
+#[pyfunction]
+fn max_radius_covering<'py>(
+    py: Python<'py>,
+    dmap: PyReadonlyArray1<'py, f32>,
+    dims: [usize; 3],
+    pix: [f64; 3],
+) -> PyResult<Bound<'py, PyArray1<f32>>> {
+    let data = dmap.as_slice()?.to_vec();
+    if data.len() != dims[0] * dims[1] * dims[2] {
+        return Err(PyValueError::new_err("dmap size does not match dims"));
+    }
+    let out = py.allow_threads(|| mrct::max_radius_covering(&data, dims, pix));
+    Ok(out.into_pyarray(py))
+}
+
 #[pymodule]
 fn _kernels(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(kernels_version, m)?)?;
@@ -134,5 +151,6 @@ fn _kernels(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(levels, m)?)?;
     m.add_function(wrap_pyfunction!(points, m)?)?;
     m.add_function(wrap_pyfunction!(level_at, m)?)?;
+    m.add_function(wrap_pyfunction!(max_radius_covering, m)?)?;
     Ok(())
 }

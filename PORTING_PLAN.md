@@ -279,7 +279,7 @@ The UC-versus-slice option (`set_slice_to_primitive_uc` → hkl 001, `L = a`, po
 | `get_parameter` has no final `return`: `"membrane_width"` without a membrane at 0, and any unrecognised name → UB | return NaN / raise, and warn | — |
 | batch range with negative step never terminates | raise an error instead (replicating a hang is pointless) | — |
 | `set_random_parameters`: misplaced bracket `int(v == 1)`, so `int(v) == 0` (any v in (−1, 1)) → uniform, exactly 1.0 → normal, anything else → uninitialised | replicate the uniform/normal mapping, raise otherwise | — |
-| `get_percolation_threshold` returns an uninitialised value if never percolating, or if no voxel has d² > 0 | return 0 and warn | — |
+| `get_percolation_threshold` returns an uninitialised value if never percolating, or if no voxel has d² > 0 | warn; return the previous channel's threshold (what the stale stack slot holds in the reference build, matched on all golden cases), 0 for the first channel (golden case_099: C++ returns 3.3e19) | — |
 | Constant image → NaN cast | pin to the observed value | — |
 | GUI "UC scale z" never enabled (no "Wurtzite" surface) | replicate by default; an option enables it for Lonsdaleite | same |
 | `--filled_channels` length check counts numbers, not pairs | replicate in the `SPIRE_batch_tool` compatibility CLI, document | fixed in the new `spire batch` CLI |
@@ -565,24 +565,24 @@ measurements and the GUI. M5 can run in parallel with M3/M4.
 
 | Feature | C++ location | Port module | Tier | Status |
 |---|---|---|---|---|
-| 7 surface level sets | `level_sets.cpp` | `core.level_sets` | T1 | ☐ |
-| Vol-prop ↔ level tables | `surface_areas_tables.hpp` | `core.tables` | T1 | ☐ |
-| θ/φ, kernel, b1/b2, α, periodicity | `surface_projection.cpp` 381–466, 975–1177 | `core.lattice` | T1 | ☐ |
-| Voxel positions | `set_up_points` | `engines.exact` + Rust | T1 | ☐ |
-| Grid / channel / membranes | `set_grid` | `engines.exact` | T1 | ☐ |
-| Channel fill colouring | `compute_projection`, `set_channel_color` | `engines.exact` | T1 | ☐ |
-| Projection | `project_grid` | both engines | T1 / C | ☐ |
-| LIN/LOG/invert 8-bit image, PNG, PGM | `get_image`, `write_png`, `img_out` | `core.image` | T1 | ☐ |
-| Parameter file write/read | `write/read_parameters` | `core.paramfile` | T1 | ☐ |
-| Config file | `global_settings.hpp` | `config` | T1 | ☐ |
-| Setters with clamps and messages, set/get by name | `surface_projection.cpp` 1720–2175 | `params` | T1 | ☐ |
-| Set slice to UC / primitive UC | `set_slice_to_uc(0.1)`, `set_slice_to_primitive_uc` | `core.lattice` | T1 | ☐ |
-| Merge adjacent channels | `merge_adjacent_channels` | `measure` | T1 | ☐ |
-| Volumes | `compute_volume` | `measure` | T1 | ☐ |
-| Areas: voxel faces / CGAL / mesh | `compute_surface_area` | `measure` | T1 / T2 / C | ☐ |
-| Percolation threshold (periodic / not), max pore radius | `compute_percolation_threshold` | Rust + `measure` | T1 | ☐ |
+| 7 surface level sets | `level_sets.cpp` | `core.level_sets` | T1 | ✅ M1/M2 |
+| Vol-prop ↔ level tables | `surface_areas_tables.hpp` | `core.tables` | T1 | ✅ M1 |
+| θ/φ, kernel, b1/b2, α, periodicity | `surface_projection.cpp` 381–466, 975–1177 | `core.lattice` | T1 | ✅ M1 |
+| Voxel positions | `set_up_points` | `engines.exact` + Rust | T1 | ✅ M2 |
+| Grid / channel / membranes | `set_grid` | `engines.exact` | T1 | ✅ M2 |
+| Channel fill colouring | `compute_projection`, `set_channel_color` | `engines.exact` | T1 | ✅ M2 |
+| Projection | `project_grid` | both engines | T1 / C | ◐ exact ✅ M2; continuous ☐ |
+| LIN/LOG/invert 8-bit image, PNG, PGM | `get_image`, `write_png`, `img_out` | `core.image` | T1 | ✅ M1 |
+| Parameter file write/read | `write/read_parameters` | `core.paramfile` | T1 | ✅ M1 |
+| Config file | `global_settings.hpp` | `config` | T1 | ✅ M1 (unit tests) |
+| Setters with clamps and messages, set/get by name | `surface_projection.cpp` 1720–2175 | `params` | T1 | ◐ M1 (unit tests; golden via the cases' setup order) |
+| Set slice to UC / primitive UC | `set_slice_to_uc(0.1)`, `set_slice_to_primitive_uc` | `core.lattice` | T1 | ✅ M1 |
+| Merge adjacent channels | `merge_adjacent_channels` | `measure` | T1 | ✅ M3 |
+| Volumes | `compute_volume` | `measure` | T1 | ✅ M3 |
+| Areas: voxel faces / CGAL / mesh | `compute_surface_area` | `measure` | T1 / T2 / C | ◐ M3: voxel faces ✅; CGAL, mesh ☐ |
+| Percolation threshold (periodic / not), max pore radius | `compute_percolation_threshold` | `measure` (scipy.ndimage labelling; a Rust kernel is not needed: 0.4 s at 76³) | T1 | ✅ M3 (scipy labelling + exact binary search; undefined case per §4.2) |
 | Topological network, min channel diameter, width distribution | `compute_channel_network` … | Rust + `measure` | T2 | ☐ |
-| Max-radius-covering transform | `distance_transform::compute_max_radius_covering` | Rust | T1 | ☐ |
+| Max-radius-covering transform | `distance_transform::compute_max_radius_covering` | Rust | T1 | ◐ M3: Rust = Python reference; no golden yet |
 | Exports: grid, surface points, network, mrct | `print_*` | `cli export`, GUI Export | T1 | ☐ |
 | Post-processing: blur, noise, grains, mix, invert | `img_manip.cpp` | `imaging` | T1 (seeded) / T3 | ☐ |
 | Batch: lists, ranges, odometer, hkl de-dup, summary | `batch_lib.cpp`, `qt_gui.hpp` | `batch` | T1 | ☐ |

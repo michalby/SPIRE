@@ -221,7 +221,7 @@ mod tests {
 
     #[test]
     fn prepared_series_is_bit_identical() {
-        let a = [6.283185307179586, 3.627598728468436, 3.626274155094488];
+        let a = [std::f64::consts::TAU, 3.627598728468436, 3.626274155094488];
         let mut seed = 12345u64;
         for _ in 0..20000 {
             seed = seed
