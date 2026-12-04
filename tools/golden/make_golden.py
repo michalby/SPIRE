@@ -107,6 +107,22 @@ VECTOR_KEYS = {"b1", "b2", "uc_dim_in_orientation", "a", "inv_a", "L", "A_rec", 
                "max_pore_radius_periodic"}
 
 
+def kernel_table(harness: Path, out: Path) -> int:
+    """IML kernelLong results for every hkl in -12..12 (cube) plus 5000 random triples up to +-500."""
+    r = np.arange(-12, 13)
+    cube = np.stack(np.meshgrid(r, r, r, indexing="ij"), axis=-1).reshape(-1, 3)
+    cube = cube[np.any(cube != 0, axis=1)]
+    rng = np.random.default_rng(20261204)
+    rand = rng.integers(-500, 501, size=(5000, 3))
+    rand = rand[np.any(rand != 0, axis=1)]
+    hkl = np.concatenate([cube, rand])
+    stdin = "".join(f"{h} {k} {l}\n" for h, k, l in hkl)
+    proc = subprocess.run([str(harness), "kernel"], input=stdin, capture_output=True, text=True, check=True)
+    vecs = np.array([[int(v) for v in line.split()] for line in proc.stdout.splitlines()], dtype=np.int64)
+    np.savez_compressed(out / "kernels.npz", hkl=hkl.astype(np.int64), x=vecs[:, :3], y=vecs[:, 3:])
+    return len(hkl)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--harness", required=True, type=Path)
@@ -137,6 +153,8 @@ def main() -> int:
                 arrays["params_txt"] = np.frombuffer((wd / "params.txt").read_bytes(), dtype=np.uint8)
                 np.savez_compressed(a.out / f"{name}.npz", **arrays)
             index.append(entry)
+    n_k = kernel_table(a.harness, a.out)
+    print(f"{n_k} IML kernels written to {a.out / 'kernels.npz'}")
     (a.out / "index.json").write_text(json.dumps(index, indent=1) + "\n")
     n_err = sum("error" in e for e in index)
     print(f"{len(index)} cases written to {a.out} ({n_err} rejected by the C++ setters)")

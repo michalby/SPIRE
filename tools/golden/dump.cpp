@@ -3,7 +3,8 @@
 //
 //   spire_golden case OUTDIR key=value ...
 //   spire_golden edt  IN.i16 OUT.f32 nx ny nz px py pz periodic(0|1)
-//   spire_golden kernel h k l            (prints IML kernelLong basis via compute_smallest_uc)
+//   spire_golden kernel < "h k l" lines  (prints IML kernelLong(1,3,hkl,reduce=0): x0 x1 x2 y0 y1 y2,
+//                                         x = kernel[0,2,4], y = kernel[1,3,5] as in compute_smallest_uc)
 //
 // case keys: type h k l uc_ab uc_c level | vol_prop width height thickness position
 //            nx nz mem=d,w,d,w,... fill=0,1,0,... measure=vol,area,perc,perc_periodic
@@ -88,8 +89,7 @@ static int run_case(const std::string &outdir, int argc, char **argv) {
 
   // The real config file is deliberately not read: defaults (level_min_width = 0.05).
   global_settings gs("__no_config__");
-  golden_sp sp(gs);
-  try {
+  auto setup = [&](golden_sp &sp) {
     if (has("type")) sp.set_type(int(num("type")));
     if (has("uc_ab")) sp.set_uc_scale_ab(num("uc_ab"));
     if (has("uc_c")) sp.set_uc_scale_c(num("uc_c"));
@@ -118,6 +118,10 @@ static int run_case(const std::string &outdir, int argc, char **argv) {
     if (has("nz")) sp.set_n_points_z(int(num("nz")));
     sp.update_geometry();
     sp.compute_projection();
+  };
+  golden_sp sp(gs);
+  try {
+    setup(sp);
   } catch (invalid_parameter_exception &e) {
     std::fprintf(stderr, "invalid_parameter_exception: %s\n", e.details().c_str());
     return 3;
@@ -166,24 +170,35 @@ static int run_case(const std::string &outdir, int argc, char **argv) {
   put_vec(o, "channel_filled", std::vector<double>(fill.begin(), fill.end()));
 
   if (has("measure")) {
+    // Same flow as sp_qt::update_measurements (qt_sp.cpp:527-578), on a fresh object per measurement:
+    // update_geometry -> compute_projection -> merge_adjacent_channels -> measure.
     std::string m = "," + kv.at("measure") + ",";
-    sp.merge_adjacent_channels();
-    sp.update_geometry();
-    sp.compute_projection();
+    auto fresh = [&](golden_sp &s2) {
+      setup(s2);
+      s2.update_geometry();
+      s2.compute_projection();
+      s2.merge_adjacent_channels();
+    };
     if (m.find(",vol,") != std::string::npos) {
-      sp.compute_volume();
-      put_vec(o, "volumes", sp.volumes);
+      golden_sp s2(gs);
+      fresh(s2);
+      s2.compute_volume();
+      put_vec(o, "volumes", s2.volumes);
     }
     if (m.find(",area,") != std::string::npos) {
-      sp.compute_surface_area();
-      put_vec(o, "surface_area", sp.surface_area);
+      golden_sp s2(gs);
+      fresh(s2);
+      s2.compute_surface_area();
+      put_vec(o, "surface_area", s2.surface_area);
     }
     for (int periodic = 0; periodic < 2; periodic++) {
       const char *tag = periodic ? ",perc_periodic," : ",perc,";
       if (m.find(tag) == std::string::npos) continue;
-      sp.compute_percolation_threshold(periodic == 1);
-      put_vec(o, periodic ? "perc_threshold_periodic" : "perc_threshold", sp.percolation_thresholds);
-      put_vec(o, periodic ? "max_pore_radius_periodic" : "max_pore_radius", sp.max_pore_radius);
+      golden_sp s2(gs);
+      fresh(s2);
+      s2.compute_percolation_threshold(periodic == 1);
+      put_vec(o, periodic ? "perc_threshold_periodic" : "perc_threshold", s2.percolation_thresholds);
+      put_vec(o, periodic ? "max_pore_radius_periodic" : "max_pore_radius", s2.max_pore_radius);
     }
   }
   return 0;
@@ -205,11 +220,27 @@ static int run_edt(int argc, char **argv) {
   return 0;
 }
 
+static int run_kernel() {
+  long h, k, l;
+  while (std::scanf("%ld %ld %ld", &h, &k, &l) == 3) {
+    long n[3] = {h, k, l};
+    mpz_t *kernel;
+    long dim = kernelLong(1, 3, n, &kernel, 0);
+    if (dim != 2) { std::printf("x\n"); continue; }
+    std::printf("%ld %ld %ld %ld %ld %ld\n", mpz_get_si(kernel[0]), mpz_get_si(kernel[2]), mpz_get_si(kernel[4]),
+                mpz_get_si(kernel[1]), mpz_get_si(kernel[3]), mpz_get_si(kernel[5]));
+    for (int i = 0; i < 6; i++) mpz_clear(kernel[i]);
+    std::free(kernel);
+  }
+  return 0;
+}
+
 int main(int argc, char **argv) {
   if (argc < 2) { std::fprintf(stderr, "usage: spire_golden case|edt ...\n"); return 2; }
   std::string mode = argv[1];
   if (mode == "case" && argc >= 3) return run_case(argv[2], argc - 3, argv + 3);
   if (mode == "edt") return run_edt(argc - 2, argv + 2);
+  if (mode == "kernel") return run_kernel();
   std::fprintf(stderr, "unknown mode\n");
   return 2;
 }

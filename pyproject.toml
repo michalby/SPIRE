@@ -36,6 +36,10 @@ src = ["python", "tests", "tools"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E741"]  # l is the Miller index throughout
+
+[tool.ruff.lint.per-file-ignores]
+"python/spire/core/_*_tables.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.10"
