@@ -7,7 +7,7 @@
 //                                         x = kernel[0,2,4], y = kernel[1,3,5] as in compute_smallest_uc)
 //
 // case keys: type h k l uc_ab uc_c level | vol_prop width height thickness position
-//            nx nz mem=d,w,d,w,... fill=0,1,0,... measure=vol,area,perc,perc_periodic
+//            nx nz mem=d,w,d,w,... fill=0,1,0,... measure=vol,area,perc,perc_periodic,network,mrct
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -38,6 +38,9 @@ public:
   using surface_projection::surface_area;
   using surface_projection::percolation_thresholds;
   using surface_projection::max_pore_radius;
+  using surface_projection::topological_network;
+  using surface_projection::dt;
+  using surface_projection::channel;
 };
 
 template <typename T>
@@ -199,6 +202,38 @@ static int run_case(const std::string &outdir, int argc, char **argv) {
       s2.compute_percolation_threshold(periodic == 1);
       put_vec(o, periodic ? "perc_threshold_periodic" : "perc_threshold", s2.percolation_thresholds);
       put_vec(o, periodic ? "max_pore_radius_periodic" : "max_pore_radius", s2.max_pore_radius);
+    }
+    if (m.find(",network,") != std::string::npos) {
+      // compute_channel_network (surface_projection.cpp:859-880) after the merge, as "Networks" does.
+      // The skeletons are dumped in unordered_set iteration order (= print_topological_network order).
+      golden_sp s2(gs);
+      fresh(s2);
+      s2.compute_channel_network();
+      for (int w = 0; w < 2; w++) {
+        std::vector<int> pts(s2.topological_network.at(w).begin(), s2.topological_network.at(w).end());
+        dump(outdir + "/network" + std::to_string(w) + ".i32", pts);
+      }
+      put_vec(o, "min_channel_diameter", {s2.get_minimal_channel_diameter(0), s2.get_minimal_channel_diameter(1)});
+      dump(outdir + "/network_channel.i16", s2.channel);
+      dump(outdir + "/network_dist2.f32", s2.dt.get_distance_map());
+      s2.print_topological_network(0, outdir + "/txt_network0.txt");
+      s2.print_topological_network(1, outdir + "/txt_network1.txt");
+      s2.print_channel_width_distribution(outdir + "/txt_width.txt");
+      s2.print_channel_surface_points(1, outdir + "/txt_surface1.txt");
+      s2.print_channel_surface_points(2, outdir + "/txt_surface2.txt");
+      s2.print_grid(outdir + "/txt_grid.txt");
+    }
+    if (m.find(",mrct,") != std::string::npos) {
+      // sp_qt::do_something (qt_sp.cpp:220-229): periodic EDT of the grid, then the transform.
+      golden_sp s2(gs);
+      setup(s2);
+      s2.dt.set_parameters(s2.get_grid(), std::vector<unsigned int>{s2.n_points_x, s2.n_points_y, s2.n_points_z},
+                           std::vector<double>{s2.dx, s2.dy, s2.dz}, true);
+      s2.dt.compute_distance_map();
+      s2.dt.compute_max_radius_covering();
+      dump(outdir + "/mrct_dist2.f32", s2.dt.get_distance_map());
+      dump(outdir + "/mrct.f32", s2.dt.get_max_radius_covering());
+      s2.print_max_rad_transform_dist(outdir + "/txt_mrct.txt");
     }
   }
   return 0;

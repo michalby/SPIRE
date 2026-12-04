@@ -11,6 +11,8 @@ use pyo3::prelude::*;
 
 pub mod edt;
 pub mod mrct;
+pub mod thinning;
+pub mod usetemu;
 #[rustfmt::skip]
 pub mod fourier_tables;
 pub mod voxels;
@@ -142,6 +144,36 @@ fn max_radius_covering<'py>(
     Ok(out.into_pyarray(py))
 }
 
+/// `homotopic_thinning<short>::find_channel_skeleton` for each id in `ch_ids`, in turn on the same image
+/// (as `compute_channel_network` does). Skeletons are in C++ `unordered_set` iteration order.
+#[pyfunction]
+fn channel_skeletons<'py>(
+    py: Python<'py>,
+    image: PyReadonlyArray1<'py, i16>,
+    dmap: PyReadonlyArray1<'py, f32>,
+    dims: [usize; 3],
+    ch_ids: Vec<i16>,
+) -> PyResult<Vec<Bound<'py, PyArray1<u32>>>> {
+    let mut img = image.as_slice()?.to_vec();
+    let d = dmap.as_slice()?.to_vec();
+    let n = dims[0] * dims[1] * dims[2];
+    if img.len() != n || d.len() != n {
+        return Err(PyValueError::new_err("image/dmap size does not match dims"));
+    }
+    if dims.iter().any(|&k| k < 3) {
+        return Err(PyValueError::new_err(
+            "homotopic thinning needs at least 3 voxels along every axis (SPIRE is undefined below)",
+        ));
+    }
+    let out = py.allow_threads(|| {
+        ch_ids
+            .iter()
+            .map(|&c| thinning::find_channel_skeleton(&mut img, &d, dims, c))
+            .collect::<Vec<_>>()
+    });
+    Ok(out.into_iter().map(|v| v.into_pyarray(py)).collect())
+}
+
 #[pymodule]
 fn _kernels(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(kernels_version, m)?)?;
@@ -152,5 +184,6 @@ fn _kernels(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(points, m)?)?;
     m.add_function(wrap_pyfunction!(level_at, m)?)?;
     m.add_function(wrap_pyfunction!(max_radius_covering, m)?)?;
+    m.add_function(wrap_pyfunction!(channel_skeletons, m)?)?;
     Ok(())
 }

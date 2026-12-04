@@ -40,6 +40,9 @@ __all__ = [
     "percolation_threshold",
     "compute_percolation_threshold",
     "max_radius_covering",
+    "channel_skeletons",
+    "Network",
+    "compute_channel_network",
     "setup_measurement",
     "update_measurements",
     "Measurements",
@@ -284,6 +287,67 @@ def max_radius_covering(dmap: np.ndarray, shape: tuple[int, int, int], spacing: 
     return ref(flat, (nx, ny, nz), spacing)
 
 
+# --------------------------------------------------------------------------- networks (M4)
+
+
+def channel_skeletons(image: np.ndarray, dmap: np.ndarray, shape: tuple[int, int, int], ch_ids: list[int],
+                      backend: str = "auto") -> list[np.ndarray]:
+    """``homotopic_thinning<short>::find_channel_skeleton`` for each id, in turn on one image copy.
+
+    Bit-identical to SPIRE including the order of the returned points (the C++ ``unordered_set`` order).
+    """
+    from .._native import kernels
+
+    ny, nx, nz = shape
+    img = np.ascontiguousarray(image, dtype=np.int16).reshape(-1)
+    d = np.ascontiguousarray(dmap, dtype=np.float32).reshape(-1)
+    k = kernels() if backend != "reference" else None
+    if k is not None and hasattr(k, "channel_skeletons"):
+        return [np.asarray(a, dtype=np.int64) for a in k.channel_skeletons(img, d, [nx, ny, nz], list(ch_ids))]
+    if backend == "rust":
+        raise RuntimeError("Rust kernels not available")
+    from .._reference.thinning import channel_skeletons as ref
+
+    return [a.astype(np.int64) for a in ref(img, d, (nx, ny, nz), list(ch_ids))]
+
+
+@dataclass
+class Network:
+    """``topological_network`` and the distance map of ``compute_channel_network``."""
+
+    inner: np.ndarray  # flat voxel ids, C++ iteration order
+    outer: np.ndarray
+    dmap: np.ndarray  # float32 squared distances (periodic EDT of the grid)
+    projection: ProjectionResult
+
+    def minimal_channel_diameter(self, channel_id: int) -> float:
+        """``get_minimal_channel_diameter`` (despite its name, the smallest *radius* on the skeleton)."""
+        if channel_id >= 2:
+            return -1.0
+        pts = (self.inner, self.outer)[channel_id]
+        if pts.size == 0:
+            return float(np.finfo(np.float64).max)
+        return float(np.sqrt(self.dmap[pts].astype(np.float64)).min())
+
+    def width_distribution(self) -> np.ndarray:
+        """Values written by ``print_channel_width_distribution``: d² at the inner, then the outer skeleton."""
+        return np.concatenate([self.dmap[self.inner], self.dmap[self.outer]])
+
+
+def compute_channel_network(st: MeasureState, gs: GlobalSettings | None = None, backend: str = "auto") -> Network:
+    """``compute_channel_network`` (surface_projection.cpp:859-880), run after the merge.
+
+    It recomputes the projection with the merged membranes (and their reset fills), takes the periodic
+    distance map of that grid and thins channel 1 and channel ``len(membranes) + 1``.
+    """
+    res = pipeline.compute_projection(st.params, gs, backend, geometry=st.geometry)
+    assert res.grid is not None and res.channel is not None
+    g = st.geometry
+    dmap = pipeline.edt(res.grid, g, True, backend)
+    inner, outer = channel_skeletons(res.channel, dmap, g.shape, [1, len(st.params.membranes) + 1], backend)
+    return Network(inner, outer, dmap, res)
+
+
 # --------------------------------------------------------------------------- GUI flow
 
 
@@ -314,6 +378,7 @@ class Measurements:
     surface_area: list[float] = field(default_factory=list)
     percolation_thresholds: list[float] = field(default_factory=list)
     max_pore_radius: list[float] = field(default_factory=list)
+    network: Network | None = None
     params: Params | None = None
 
 
@@ -327,7 +392,8 @@ def update_measurements(
 ) -> Measurements:
     """One GUI measurement: ``setup_measurement`` then ``sp_qt::update_measurements``.
 
-    ``what``: ``volume``, ``area`` or ``percolation`` (periodic when ``unit_cell``, as the GUI does).
+    ``what``: ``volume``, ``area``, ``percolation`` (periodic when ``unit_cell``, as the GUI does) or
+    ``network`` (76 voxels wide, whatever ``unit_cell`` says, as ``GUI::measure_network``).
     """
     out = out or Measurements()
     q = setup_measurement(p, what, gs, unit_cell)
@@ -337,6 +403,8 @@ def update_measurements(
         out.volumes = compute_volume(st)
     elif what == "area":
         out.surface_area = compute_surface_area(st)
+    elif what == "network":
+        out.network = compute_channel_network(st, gs, backend)
     elif what == "percolation":
         out.percolation_thresholds, out.max_pore_radius = compute_percolation_threshold(st, periodic=unit_cell,
                                                                                          backend=backend)

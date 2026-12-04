@@ -32,6 +32,14 @@ ARRAYS = {
     "img_log": ("img_log.u8", np.uint8),
     "img_log_inv": ("img_log_inv.u8", np.uint8),
 }
+OPTIONAL_ARRAYS = {
+    "network0": ("network0.i32", np.int32),
+    "network1": ("network1.i32", np.int32),
+    "network_channel": ("network_channel.i16", np.int16),
+    "network_dist2": ("network_dist2.f32", np.float32),
+    "mrct_dist2": ("mrct_dist2.f32", np.float32),
+    "mrct": ("mrct.f32", np.float32),
+}
 
 
 def default_cases() -> list[dict]:
@@ -89,6 +97,12 @@ def default_cases() -> list[dict]:
     cases.append(dict(type=6, nx=20, nz=20, width=1, height=1, thickness=1, mem="0,0.05", measure=meas))
     cases.append(dict(type=0, h=1, k=1, l=1, width=1.2, height=0.8, thickness=0.5, nx=28, nz=10,
                       vol_prop=0.3, mem="0,0.04,0.15,0.03", measure=meas))
+    # topological networks (homotopic thinning) and the max-radius-covering transform
+    for t, extra in ((0, {}), (1, {}), (2, {"mem": "0,0.05,0.2,0.03"}), (3, {"height": 1.732, "thickness": 1.7327}),
+                     (4, {}), (2, {"h": 1, "k": 1, "l": 1, "thickness": 0.5})):
+        c = dict(type=t, nx=24, nz=24, width=1, height=1, thickness=1, mem="0,0.06", measure="network,mrct")
+        c.update(extra)
+        cases.append(c)
     return cases
 
 
@@ -121,7 +135,7 @@ def run_case(harness: Path, case: dict, workdir: Path) -> dict:
 
 VECTOR_KEYS = {"b1", "b2", "uc_dim_in_orientation", "a", "inv_a", "L", "A_rec", "membranes", "channel_filled",
                "volumes", "surface_area", "perc_threshold", "max_pore_radius", "perc_threshold_periodic",
-               "max_pore_radius_periodic"}
+               "max_pore_radius_periodic", "min_channel_diameter"}
 
 
 def kernel_table(harness: Path, out: Path) -> int:
@@ -195,6 +209,11 @@ def main() -> int:
                     if key == "points" and arr.size // 3 > POINTS_LIMIT:
                         continue
                     arrays[key] = arr
+                for key, (fn, dt) in OPTIONAL_ARRAYS.items():
+                    if (wd / fn).exists():
+                        arrays[key] = np.fromfile(wd / fn, dtype=dt)
+                for f in sorted(wd.glob("txt_*.txt")):  # print_* exports, byte for byte
+                    arrays[f.stem] = np.frombuffer(f.read_bytes(), dtype=np.uint8)
                 arrays["params_txt"] = np.frombuffer((wd / "params.txt").read_bytes(), dtype=np.uint8)
                 np.savez_compressed(a.out / f"{name}.npz", **arrays)
             index.append(entry)

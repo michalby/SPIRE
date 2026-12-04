@@ -13,7 +13,7 @@ from tests.conftest import golden_index
 from tests.parity.helpers import params_from_case
 
 pytestmark = pytest.mark.parity
-MEASURED = [c for c in golden_index() if "measure" in c["params"] and "error" not in c]
+MEASURED = [c for c in golden_index() if "volumes" in c.get("scalars", {})]
 
 
 @pytest.fixture(params=MEASURED, ids=[c["name"] for c in MEASURED])

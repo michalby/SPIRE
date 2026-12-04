@@ -17,7 +17,7 @@ The plan describes the work only. No code is written yet.
 | Tier | Applies to | Requirement |
 |---|---|---|
 | **T1 bit-exact** | `exact` engine: voxel positions (`points`, float32), `grid`, `channel`, squared distance map, `projection` (float32), 8-bit image bytes, PNG pixel data, parameter files, batch summary files, voxel-face surface areas, volumes | Identical arrays and bytes on the same platform (x86-64, glibc libm) as a reference C++ build |
-| **T2 numeric** | CGAL surface areas, percolation thresholds and skeletons when the order of equal-distance ties differs, legend-rendered PNGs (font rasterisation) | Within stated tolerances, e.g. area ±0.5 %, threshold ±1 voxel |
+| **T2 numeric** | CGAL surface areas, legend-rendered PNGs (font rasterisation) | Within stated tolerances, e.g. area ±0.5 %, threshold ±1 voxel |
 | **T3 behavioural** | GUI, threading, dialogs, post-processing noise (time-seeded in C++, so not reproducible even there) | Same controls, ranges, defaults, order of operations and outputs |
 | **C** | `continuous` engine | Same parameters, orientation and pixel grid as `exact`. Images agree with `exact` to correlation > 0.9 at default settings. (`tools-png` already runs this check, at non-default test parameters, against `fixtures/spire_gyroid_211.png`, an image from the C++ batch tool.) |
 
@@ -379,14 +379,17 @@ justified: the GUI, batch logic, I/O and meshing are not hot paths.
 
 The C++ thinning pops a `std::multimap<float, int>` keyed by `sqrt(d²)`. Equal keys pop in insertion order.
 The initial seeding iterates an `std::unordered_set<int>` (libstdc++-specific order); points re-queued after
-a deletion come from the deterministic 26-neighbour vector. Two options:
-1. emulate libstdc++'s `unordered_set<int>` iteration (identity hash, bucket count growth by prime
-   policy, insertion at bucket heads). This is doable and deterministic, but fiddly;
-2. treat skeletons as T2: compare topology (component and loop counts, Euler characteristic) and
-   minimal diameters ±1 voxel.
+a deletion come from the deterministic 26-neighbour vector; the skeleton is again an `unordered_set`, and
+its iteration order is the line order of the exported network files.
 
-The plan is **option 2 first, option 1 as a stretch goal**. Only the unexposed "network" measurement
-depends on it. The GUI's measurement tab uses volumes, areas and percolation.
+**Done in M4 (option 1, emulation):** `usetemu.rs` / `_reference/unordered_set.py` model libstdc++'s
+node list (`_M_insert_bucket_begin`, `_M_rehash_aux`) and `_Prime_rehash_policy` (bucket counts 1, 13,
+29, 59, 127, …; a set grows when an insertion meets size = bucket count).
+`tools/codegen/unordered_set_probe.cpp` prints the real counts and iteration orders, and a test compares
+the model with them. With it, skeletons, their order, `get_minimal_channel_diameter` and every `print_*`
+export are bit-identical on all golden network cases. Grids narrower than 3 voxels are rejected (the C++
+loops past the end of a vector there). T1 holds for the libstdc++ reference build; MSVC/libc++ builds of
+SPIRE would order differently.
 
 ### 6.4 Surface area with CGAL
 
@@ -550,7 +553,7 @@ Parameter matrix (about 400 cases, ~200 MB, stored with Git LFS or regenerated i
 | M1 | Shared core | linalg, lattice (`kernel_long` + exhaustive IML test), orientation/frame, level sets + generated Fourier tables + libm parity strategy, lookup tables, image output, param files, config | 5–6 d |
 | M2 | Exact engine: projection | voxel positions (Rust), FH EDT (Rust, bit-faithful), channel assignment, membranes, colouring, projection → **T1 projections for the whole matrix** | 5–7 d |
 | M3 | Exact engine: measurements | volumes, voxel areas, merge_adjacent_channels, percolation (Rust), max pore radius, EDT periodic, mrct, surface points, exports; CGAL area option | 6–8 d |
-| M4 | Thinning / networks | Rust homotopic thinning + Python reference, T2 tests, optional libstdc++ ordering emulation | 3–5 d |
+| M4 | Thinning / networks | Rust homotopic thinning + Python reference, libstdc++ ordering emulation (done: T1) | 3–5 d |
 | M5 | Continuous engine | move `_spire.py` in, 7 surfaces + gradients, non-cubic frame, SPIRE pixel grid, projection modes (count / supersample / ray), channel labels, continuous measurements, mesh export | 6–8 d |
 | M6 | Batch + CLIs + post-processing | batch lib, compat CLI, new CLI, tables generator, imaging with C++ semantics | 4–5 d |
 | M7 | GUI | PySide6 rebuild of all tabs, worker model, legend rendering, orientation SVG, engine switch, mesh export UI, diff view | 8–10 d |
@@ -581,9 +584,9 @@ measurements and the GUI. M5 can run in parallel with M3/M4.
 | Volumes | `compute_volume` | `measure` | T1 | ✅ M3 |
 | Areas: voxel faces / CGAL / mesh | `compute_surface_area` | `measure` | T1 / T2 / C | ◐ M3: voxel faces ✅; CGAL, mesh ☐ |
 | Percolation threshold (periodic / not), max pore radius | `compute_percolation_threshold` | `measure` (scipy.ndimage labelling; a Rust kernel is not needed: 0.4 s at 76³) | T1 | ✅ M3 (scipy labelling + exact binary search; undefined case per §4.2) |
-| Topological network, min channel diameter, width distribution | `compute_channel_network` … | Rust + `measure` | T2 | ☐ |
-| Max-radius-covering transform | `distance_transform::compute_max_radius_covering` | Rust | T1 | ◐ M3: Rust = Python reference; no golden yet |
-| Exports: grid, surface points, network, mrct | `print_*` | `cli export`, GUI Export | T1 | ☐ |
+| Topological network, min channel diameter, width distribution | `compute_channel_network` … | Rust + `measure` | T2 | ✅ M4 (T1, incl. point order) |
+| Max-radius-covering transform | `distance_transform::compute_max_radius_covering` | Rust | T1 | ✅ M4 (golden) |
+| Exports: grid, surface points, network, mrct | `print_*` | `cli export`, GUI Export | T1 | ✅ M4 (byte-identical text) |
 | Post-processing: blur, noise, grains, mix, invert | `img_manip.cpp` | `imaging` | T1 (seeded) / T3 | ☐ |
 | Batch: lists, ranges, odometer, hkl de-dup, summary | `batch_lib.cpp`, `qt_gui.hpp` | `batch` | T1 | ☐ |
 | Batch tool CLI incl. random mode, skip, faulty log, post-processing mode | `batch_tool.cpp` | `cli.batch_compat` | T1 | ☐ |
@@ -604,7 +607,7 @@ measurements and the GUI. M5 can run in parallel with M3/M4.
    Linux/x86-64 only, and elsewhere differences are counted and reported.
 2. **IML kernel for large hkl.** The closed form is verified only on a small set. The exhaustive test
    against IML via cffi closes this.
-3. **Thinning tie order** (§6.3). Accepted as T2 unless emulation proves cheap.
+3. **Thinning tie order** (§6.3). Resolved: libstdc++ order emulated, T1.
 4. **CGAL bindings** may not expose custom priorities. Fallback is a tiny C++ shim. The continuous
    engine's mesh area is the recommended replacement anyway.
 5. **Memory** at the 600 × 600 × 250 maximum. Lazy `points`, int8 working arrays, and chunked evaluation
