@@ -36,3 +36,15 @@
 
 # doxygeon
 doc/
+# Python / Rust port
+.venv/
+__pycache__/
+*.egg-info/
+/target/
+rust/spire-kernels/target/
+python/spire/_kernels*.so
+python/spire/_kernels*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build-golden/

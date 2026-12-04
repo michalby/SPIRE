@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Run the C++ golden harness over a parameter matrix and pack the dumps as .npz files.
+
+Usage:
+    python tools/golden/make_golden.py --harness BUILD/spire_golden --out tests/parity/golden [--full]
+
+The default matrix is small (committed to the repository, a few MB). ``--full`` adds the larger
+matrix from PORTING_PLAN.md §9.2, meant for CI artefacts, not for committing.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+POINTS_LIMIT = 20_000  # store voxel positions only for small cases (they barely compress)
+
+ARRAYS = {
+    "points": ("points.f32", np.float32),
+    "grid": ("grid.i16", np.int16),
+    "channel": ("channel.i16", np.int16),
+    "dist2": ("dist2.f32", np.float32),
+    "projection": ("projection.f32", np.float32),
+    "img_lin": ("img_lin.u8", np.uint8),
+    "img_lin_inv": ("img_lin_inv.u8", np.uint8),
+    "img_log": ("img_log.u8", np.uint8),
+    "img_log_inv": ("img_log_inv.u8", np.uint8),
+}
+
+
+def default_cases() -> list[dict]:
+    """The committed matrix: every surface, several orientations, membranes and fill patterns."""
+    cases: list[dict] = []
+    base = dict(width=2, height=2, thickness=1, nx=32, nz=16)
+    hkls = [(0, 0, 1), (1, 1, 0), (1, 1, 1), (2, 1, 1), (3, -2, 5), (-3, 0, 2), (0, 6, 4), (13, 7, 2)]
+    for t in range(7):
+        for hkl in hkls[:4] if t else hkls:
+            cases.append(dict(base, type=t, h=hkl[0], k=hkl[1], l=hkl[2], mem="0,0.08"))
+    # level extremes and vol_prop
+    for lv in (-1.2, -0.3, 0.4, 1.3):
+        cases.append(dict(base, type=0, h=1, k=1, l=1, level=lv, mem="0,0.08"))
+    for vp in (0.0, 0.2, 0.5, 0.77, 1.0):
+        cases.append(dict(base, type=2, h=0, k=0, l=1, vol_prop=vp, mem="0,0.08"))
+    # odd/even/one resolutions and non-square slices
+    for nx, nz in ((1, 1), (1, 5), (7, 3), (33, 17), (40, 1)):
+        cases.append(dict(base, type=1, h=1, k=1, l=0, nx=nx, nz=nz, mem="0,0.08"))
+    cases.append(dict(base, type=0, h=2, k=1, l=1, width=3, height=1.3, thickness=0.7, nx=45, nz=11, mem="0,0.08"))
+    cases.append(dict(base, type=0, h=0, k=0, l=1, width=1, height=2.5, nx=20, nz=13, mem="0,0.08"))
+    # positions
+    for pos in (-0.37, 0.25, 1.9):
+        cases.append(dict(base, type=0, h=1, k=1, l=1, position=pos, mem="0,0.08"))
+    # membranes: several, +/- distances, overlapping / touching
+    mems = ["0,0.02", "0,0.1,0.3,0.05", "0,0.1,-0.25,0.1", "0,0.06,0.2,0.04,-0.2,0.04,0.35,0.03",
+            "0,0.1,0.1,0.1", "0,0.2,0.1,0.1"]
+    for m in mems:
+        cases.append(dict(base, type=0, h=2, k=1, l=1, mem=m))
+    # every channel_filled pattern for 2 membranes (5 entries; odd entries are membranes)
+    for bits in range(32):
+        fill = ",".join(str((bits >> i) & 1) for i in range(5))
+        cases.append(dict(base, type=1, h=1, k=1, l=1, nx=24, nz=12, mem="0,0.1,0.3,0.05", fill=fill))
+    # unit-cell scaling, Lonsdaleite with uc_c
+    cases.append(dict(base, type=0, h=1, k=1, l=1, uc_ab=1.7, mem="0,0.08"))
+    cases.append(dict(base, type=3, h=0, k=0, l=1, uc_ab=1.0, uc_c=1.3, mem="0,0.08"))
+    cases.append(dict(base, type=3, h=1, k=1, l=0, uc_ab=0.8, uc_c=1.1, mem="0,0.08"))
+    # measurements (volumes, voxel areas, percolation)
+    for t in (0, 1, 2):
+        cases.append(dict(type=t, h=0, k=0, l=1, width=1, height=1, thickness=1, nx=24, nz=24,
+                          mem="0,0.1,0.3,0.05", measure="vol,area,perc,perc_periodic"))
+    return cases
+
+
+def full_cases() -> list[dict]:
+    out = []
+    for c in default_cases():
+        c = dict(c)
+        c["nx"] = max(int(c.get("nx", 32)) * 4, 1)
+        c["nz"] = max(int(c.get("nz", 16)) * 4, 1)
+        out.append(c)
+    return out
+
+
+def case_name(i: int, c: dict) -> str:
+    return f"case_{i:03d}"
+
+
+def run_case(harness: Path, case: dict, workdir: Path) -> dict:
+    args = [str(harness), "case", str(workdir)] + [f"{k}={v}" for k, v in case.items()]
+    proc = subprocess.run(args, capture_output=True, text=True)
+    if proc.returncode != 0:
+        return {"error": proc.stderr.strip() or f"exit {proc.returncode}"}
+    scalars = {}
+    for line in (workdir / "scalars.txt").read_text().splitlines():
+        k, _, v = line.partition("=")
+        vals = [float(x) for x in v.split(",")] if v else []
+        scalars[k] = vals if ("," in v or k in VECTOR_KEYS) else vals[0]
+    return {"scalars": scalars, "stderr": proc.stderr}
+
+
+VECTOR_KEYS = {"b1", "b2", "uc_dim_in_orientation", "a", "inv_a", "L", "A_rec", "membranes", "channel_filled",
+               "volumes", "surface_area", "perc_threshold", "max_pore_radius", "perc_threshold_periodic",
+               "max_pore_radius_periodic"}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--harness", required=True, type=Path)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--full", action="store_true")
+    a = ap.parse_args()
+    cases = full_cases() if a.full else default_cases()
+    a.out.mkdir(parents=True, exist_ok=True)
+    index = []
+    for i, case in enumerate(cases):
+        name = case_name(i, case)
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td)
+            res = run_case(a.harness, case, wd)
+            entry = {"name": name, "params": case}
+            if "error" in res:
+                entry["error"] = res["error"]
+            else:
+                entry["scalars"] = res["scalars"]
+                if res["stderr"]:
+                    entry["stderr"] = res["stderr"]
+                arrays = {}
+                for key, (fn, dt) in ARRAYS.items():
+                    arr = np.fromfile(wd / fn, dtype=dt)
+                    if key == "points" and arr.size // 3 > POINTS_LIMIT:
+                        continue
+                    arrays[key] = arr
+                arrays["params_txt"] = np.frombuffer((wd / "params.txt").read_bytes(), dtype=np.uint8)
+                np.savez_compressed(a.out / f"{name}.npz", **arrays)
+            index.append(entry)
+    (a.out / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+    n_err = sum("error" in e for e in index)
+    print(f"{len(index)} cases written to {a.out} ({n_err} rejected by the C++ setters)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

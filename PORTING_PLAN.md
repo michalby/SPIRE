@@ -546,7 +546,7 @@ Parameter matrix (about 400 cases, ~200 MB, stored with Git LFS or regenerated i
 
 | # | Milestone | Content | Est. |
 |---|---|---|---|
-| M0 | Scaffolding | Package layout, `pyproject` (hatch + maturin), Rust crate skeleton, CI (lint, mypy, pytest, wheels), reference Docker image, golden harness, first dumps | 3–4 d |
+| M0 | Scaffolding | Package layout, `pyproject` (maturin backend, `python-source = "python"`), Rust crate skeleton, CI (lint, mypy, pytest, wheels), reference Docker image, golden harness, first dumps | 3–4 d |
 | M1 | Shared core | linalg, lattice (`kernel_long` + exhaustive IML test), orientation/frame, level sets + generated Fourier tables + libm parity strategy, lookup tables, image output, param files, config | 5–6 d |
 | M2 | Exact engine: projection | voxel positions (Rust), FH EDT (Rust, bit-faithful), channel assignment, membranes, colouring, projection → **T1 projections for the whole matrix** | 5–7 d |
 | M3 | Exact engine: measurements | volumes, voxel areas, merge_adjacent_channels, percolation (Rust), max pore radius, EDT periodic, mrct, surface points, exports; CGAL area option | 6–8 d |

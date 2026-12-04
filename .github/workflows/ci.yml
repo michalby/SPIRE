@@ -1,0 +1,73 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ruff mypy numpy
+      - run: ruff check python tests tools
+      - run: mypy
+
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "clippy, rustfmt" }
+      - run: cargo fmt --manifest-path rust/spire-kernels/Cargo.toml --check
+      - run: cargo clippy --manifest-path rust/spire-kernels/Cargo.toml -- -D warnings
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: python -m venv .venv
+      - name: Install (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          .venv/bin/pip install maturin
+          .venv/bin/maturin develop --release -E dev,continuous
+          .venv/bin/python -m pytest -q
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          .venv\Scripts\pip install maturin
+          .venv\Scripts\maturin develop --release -E dev,continuous
+          .venv\Scripts\python -m pytest -q -m "not parity"
+
+  golden:
+    # Rebuilds the C++ reference and checks that the committed golden data is reproducible.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libgmp-dev libopenblas-dev libpng-dev libboost-dev python3-numpy
+      - run: cmake -S tools/golden -B build-golden -DCMAKE_BUILD_TYPE=Release && cmake --build build-golden -j
+      - run: python3 tools/golden/make_golden.py --harness build-golden/spire_golden --out /tmp/golden
+      - run: python3 tools/golden/compare_golden.py tests/parity/golden /tmp/golden
+
+  wheels:
+    if: startsWith(github.ref, 'refs/tags/')
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with: { command: build, args: --release --out dist }
+      - uses: actions/upload-artifact@v4
+        with: { name: "wheels-${{ matrix.os }}", path: dist }

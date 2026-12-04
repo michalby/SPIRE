@@ -96,6 +96,19 @@ cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_QT_GUI=ON -DBUILD_BATCH_TOOL=ON ..
 make
 ```
 
+## Developing the Python port
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install maturin
+.venv/bin/maturin develop --release -E dev,continuous   # builds spire._kernels (Rust) in place
+.venv/bin/python -m pytest
+```
+
+The package lives in `python/spire/`, the Rust crate in `rust/spire-kernels/`. Golden data from the
+C++ build is committed in `tests/parity/golden/`; [`tools/golden/`](tools/golden/README.md) has the
+harness that produces it (it needs only GMP, OpenBLAS, libpng and Boost headers, no Qt).
+
 ## License
 
 GPLv3, like the original SPIRE. All original copyright notices are kept. The bundled IML library and

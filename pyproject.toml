@@ -1,0 +1,43 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "spire"
+description = "SPIRE: projections of triply periodic minimal surfaces into TEM-like images (Python port)"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.10"
+dynamic = ["version"]
+dependencies = ["numpy>=1.24", "scipy>=1.10", "pillow>=9"]
+
+[project.optional-dependencies]
+continuous = ["scikit-image>=0.21", "trimesh>=4"]
+gui = ["PySide6>=6.5"]
+dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.5", "mypy>=1.8", "pytest-benchmark>=4"]
+
+[project.scripts]
+spire = "spire.cli.main:main"
+
+[tool.maturin]
+python-source = "python"
+manifest-path = "rust/spire-kernels/Cargo.toml"
+module-name = "spire._kernels"
+features = ["pyo3/extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["parity: compares against golden data from the C++ build", "slow: long-running"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["python", "tests", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["python/spire"]
+ignore_missing_imports = true

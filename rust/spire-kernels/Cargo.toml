@@ -1,0 +1,20 @@
+[package]
+name = "spire-kernels"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Hot loops of the SPIRE Python port (EDT, percolation, thinning, voxel kernels)"
+
+[lib]
+name = "_kernels"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.23", features = ["abi3-py310"] }
+numpy = "0.23"
+
+[profile.release]
+# No fast-math, no FMA contraction (Rust never contracts implicitly): bit-faithful kernels.
+opt-level = 3
+lto = "thin"
+codegen-units = 1
