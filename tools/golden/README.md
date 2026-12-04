@@ -27,3 +27,8 @@ Output per case (`tests/parity/golden/case_NNN.npz`): `grid`, `channel` (int16),
 (float32, EDT #2), `projection` (float32), `img_{lin,log}[_inv]` (uint8), `params_txt`
 (`write_parameters` bytes), `points` (float32, small cases only). Derived scalars and
 measurements are in `index.json`. The harness also has an `edt` mode for standalone EDT tests.
+
+`-DGOLDEN_USE_CGAL=ON` builds the variant the GUI uses. On the committed matrix it differs from
+the plain build **only** in `surface_area` (CGAL instead of voxel faces): every array, image and
+other scalar is identical, so the extra CGAL/Boost headers do not change which `sqrt`/`log`
+overloads the projection code uses.

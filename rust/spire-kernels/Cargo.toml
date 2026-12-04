@@ -12,6 +12,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 pyo3 = { version = "0.23", features = ["abi3-py310"] }
 numpy = "0.23"
+rayon = "1"
 
 [profile.release]
 # No fast-math, no FMA contraction (Rust never contracts implicitly): bit-faithful kernels.

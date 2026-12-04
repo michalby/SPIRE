@@ -123,6 +123,34 @@ def kernel_table(harness: Path, out: Path) -> int:
     return len(hkl)
 
 
+def edt_table(harness: Path, out: Path) -> int:
+    """Standalone EDT cases: random grids, periodic or not, anisotropic spacing (incl. > 1 and < 1)."""
+    rng = np.random.default_rng(424242)
+    arrays: dict[str, np.ndarray] = {}
+    meta = []
+    shapes = [(1, 1, 1), (1, 1, 7), (5, 1, 1), (2, 3, 4), (7, 6, 5), (9, 8, 1), (16, 16, 16), (13, 11, 17)]
+    spacings = [(1.0, 1.0, 1.0), (0.05, 0.05, 0.05), (2.5, 0.7, 1.3), (0.013, 0.021, 0.0071), (3.0, 3.0, 3.0)]
+    i = 0
+    for shape in shapes:
+        for spacing in spacings:
+            for periodic in (False, True):
+                for density in (0.0, 0.03, 0.4):
+                    nx, ny, nz = shape
+                    grid = (rng.random(nx * ny * nz) < density).astype(np.int16)
+                    with tempfile.TemporaryDirectory() as td:
+                        fin, fout = Path(td) / "in.i16", Path(td) / "out.f32"
+                        grid.tofile(fin)
+                        subprocess.run([str(harness), "edt", str(fin), str(fout), str(nx), str(ny), str(nz),
+                                        *(repr(c) for c in spacing), str(int(periodic))], check=True)
+                        arrays[f"grid_{i}"] = grid
+                        arrays[f"dist2_{i}"] = np.fromfile(fout, dtype=np.float32)
+                    meta.append([nx, ny, nz, *spacing, int(periodic)])
+                    i += 1
+    arrays["meta"] = np.array(meta, dtype=np.float64)
+    np.savez_compressed(out / "edt.npz", **arrays)
+    return i
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--harness", required=True, type=Path)
@@ -153,6 +181,8 @@ def main() -> int:
                 arrays["params_txt"] = np.frombuffer((wd / "params.txt").read_bytes(), dtype=np.uint8)
                 np.savez_compressed(a.out / f"{name}.npz", **arrays)
             index.append(entry)
+    n_e = edt_table(a.harness, a.out)
+    print(f"{n_e} EDT cases written to {a.out / 'edt.npz'}")
     n_k = kernel_table(a.harness, a.out)
     print(f"{n_k} IML kernels written to {a.out / 'kernels.npz'}")
     (a.out / "index.json").write_text(json.dumps(index, indent=1) + "\n")
