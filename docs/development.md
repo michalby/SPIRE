@@ -42,8 +42,9 @@ python3 -m venv .venv
 ```
 
 Add `--features cgal` to `maturin develop` to build the CGAL surface-area shim
-(`rust/spire-kernels/cgal/afsr.cpp`). It needs the CGAL headers, GMP and MPFR; `CGAL_INCLUDE_DIR` points
-to non-standard header locations. The CGAL parity tests skip without it.
+(`rust/spire-kernels/cgal/afsr.cpp`). It needs the CGAL headers (5.6 or 6.x), GMP and MPFR; `CGAL_INCLUDE_DIR`
+and `CGAL_LIB_DIR` point to non-standard locations (Homebrew: `$(brew --prefix)/include` and `/lib`).
+The CGAL parity tests skip without it.
 
 Checks that must pass before a commit:
 
