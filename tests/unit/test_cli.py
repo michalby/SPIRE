@@ -35,6 +35,22 @@ def test_project_png_and_params(tmp_path, capsys):
     assert np.load(tmp_path / "c.npy").shape == (24, 24)
 
 
+def test_project_continuous_options(tmp_path, capsys):
+    from spire import Params, project
+    from spire.engines.continuous import Options
+
+    out = tmp_path / "ray.npy"
+    assert main(["project", *SMALL, "--engine", "continuous", "--projection", "ray", "--samples", "2",
+                 "-o", str(out)]) == 0
+    p = Params()
+    p.set_n_points_x(24)
+    p.set_n_points_z(12)
+    ref = project(p, "continuous", options=Options(mode="ray", samples=2)).projection
+    np.testing.assert_array_equal(np.load(out), ref)
+    assert main(["project", *SMALL, "--projection", "ray", "-o", str(tmp_path / "x.png")]) == 1
+    assert "need --engine continuous" in capsys.readouterr().err
+
+
 def test_project_errors(capsys):
     assert main(["project", "--set", "nonsense=1"]) == 1
     assert "unknown parameter" in capsys.readouterr().err

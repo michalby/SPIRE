@@ -10,7 +10,22 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..._native import have_kernels, kernels
 from ...core import level_sets as ls
+
+
+def _native_series(type_: int, X: np.ndarray, inv_a, with_grad: bool):
+    """The Rust kernel for the Fourier-series surfaces, or ``None`` (other surfaces, or no kernel)."""
+    if type_ not in ls.SERIES or not have_kernels():
+        return None
+    K = kernels()
+    if K is None or not hasattr(K, "series_value_grad"):  # a stale build
+        return None
+    X = np.asarray(X, dtype=np.float64)
+    flat = np.ascontiguousarray(X.reshape(-1, 3))
+    v, g = K.series_value_grad(type_, flat.reshape(-1), tuple(float(a) for a in inv_a), with_grad)
+    shape = X.shape[:-1]
+    return v.reshape(shape), (g.reshape(*shape, 3) if with_grad else None)
 
 
 def _series_grad(series, xyz, inv_a) -> np.ndarray:
@@ -73,7 +88,20 @@ class Surface:
     level: float
 
     def __call__(self, X: np.ndarray) -> np.ndarray:
+        nat = _native_series(self.type, X, self.inv_a, False)
+        if nat is not None:
+            return nat[0] - self.level
         return ls.value(self.type, X[..., 0], X[..., 1], X[..., 2], self.inv_a) - self.level
 
     def grad(self, X: np.ndarray) -> np.ndarray:
+        nat = _native_series(self.type, X, self.inv_a, True)
+        if nat is not None:
+            return nat[1]
         return gradient(self.type, X[..., 0], X[..., 1], X[..., 2], self.inv_a)
+
+    def value_grad(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """``(f(X) - c, ∇f(X))`` in one pass (one kernel call for the series surfaces)."""
+        nat = _native_series(self.type, X, self.inv_a, True)
+        if nat is not None:
+            return nat[0] - self.level, nat[1]
+        return self(X), self.grad(X)

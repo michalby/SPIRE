@@ -3,11 +3,22 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
+
+DEFAULT_CONFIG = "global_settings.conf"
+
+
+def config_path(arg: str) -> str:
+    """The settings file: as given, else (in a PyInstaller bundle, started from anywhere) the bundled copy."""
+    bundled = Path(getattr(sys, "_MEIPASS", "")) / DEFAULT_CONFIG
+    if arg == DEFAULT_CONFIG and not Path(arg).exists() and getattr(sys, "frozen", False) and bundled.exists():
+        return str(bundled)
+    return arg
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="spire-gui", description="SPIRE graphical interface")
-    ap.add_argument("--config", default="global_settings.conf",
+    ap.add_argument("--config", default=DEFAULT_CONFIG,
                     help="settings file (default: global_settings.conf in the current folder, as SPIRE)")
     ap.add_argument("--params", help="parameter file to open")
     args, qt_args = ap.parse_known_args(argv)
@@ -17,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     from .window import MainWindow
 
     app = QApplication.instance() or QApplication([sys.argv[0], *qt_args])
-    w = MainWindow(GlobalSettings.load(args.config))
+    w = MainWindow(GlobalSettings.load(config_path(args.config)))
     if args.params:
         w.read_parameters(args.params)
     w.show()

@@ -16,6 +16,7 @@ The measurement flow of the GUI (``sp_qt::update_measurements``, qt_sp.cpp:527-5
 """
 from __future__ import annotations
 
+import math
 import warnings
 from dataclasses import dataclass, field
 
@@ -34,6 +35,9 @@ __all__ = [
     "merge_adjacent_channels",
     "compute_volume",
     "compute_surface_area",
+    "compute_surface_area_cgal",
+    "cgal_jitter",
+    "have_cgal",
     "surface_points",
     "neighbours",
     "max_dist_in_channel",
@@ -125,8 +129,16 @@ def neighbours(a: np.ndarray, shape: tuple[int, int, int]) -> dict[str, np.ndarr
     }
 
 
-def compute_surface_area(st: MeasureState) -> list[float]:
-    """The voxel-face count (the build without CGAL), surface_projection.cpp:1473-1517."""
+def compute_surface_area(st: MeasureState, method: str = "voxel") -> list[float]:
+    """Membrane areas. ``method``: ``"voxel"`` (the voxel-face count of the build without CGAL,
+    surface_projection.cpp:1473-1517), ``"cgal"`` (:func:`compute_surface_area_cgal`, SPIRE's default build)
+    or ``"auto"`` (CGAL when the kernels were built with it, as SPIRE decides at compile time)."""
+    if method == "auto":
+        method = "cgal" if have_cgal() else "voxel"
+    if method == "cgal":
+        return compute_surface_area_cgal(st)
+    if method != "voxel":
+        raise ValueError(f"unknown area method {method!r} (voxel, cgal, auto)")
     g = st.geometry
     n_mem = int(0.5 * len(st.params.membranes))
     ch = np.abs(st.channel.astype(np.int32))
@@ -141,6 +153,76 @@ def compute_surface_area(st: MeasureState) -> list[float]:
         out[i] = _sequential_sum(inc[is_mem & (ind == i)].reshape(-1))
     if np.any(is_mem & ((ind < 0) | (ind >= n_mem)) & (inc.sum(axis=1) > 0)):
         raise IndexError("compute_surface_area: membrane id out of range")
+    return out
+
+
+def have_cgal() -> bool:
+    """Whether ``spire._kernels`` was built with the ``cgal`` feature."""
+    from .._native import _kernels
+
+    return _kernels is not None and hasattr(_kernels, "afsr_area")
+
+
+def cgal_jitter(xyz: np.ndarray, spacing: tuple[float, float, float], rand_mag: float = 1e-4) -> np.ndarray:
+    """The points plus SPIRE's jitter: a default-seeded ``std::mt19937`` shared by three
+    ``std::normal_distribution<double>(0, rand_mag·d)`` (x, y, z), drawn x, y, z per point.
+
+    Vectorised: NumPy's legacy ``RandomState(5489)`` gives the same 32-bit stream. Each distribution keeps the
+    second value of its polar-method pair, so point ``2m`` takes accepted pairs ``3m + axis`` (``y·mult``) and
+    point ``2m + 1`` the saved ``x·mult`` of the same pairs.
+    """
+    xyz = np.asarray(xyz, dtype=np.float64).reshape(-1, 3)
+    n = len(xyz)
+    if n == 0:
+        return xyz.copy()
+    need = 3 * ((n + 1) // 2)
+    rs = np.random.RandomState(5489)
+    r = 4294967296.0
+    xs: list[np.ndarray] = []
+    ys: list[np.ndarray] = []
+    r2s: list[np.ndarray] = []
+    have = 0
+    while have < need:
+        m = int((need - have) / 0.78) + 16
+        raw = rs.randint(0, 2**32, size=4 * m, dtype=np.uint32).astype(np.float64).reshape(m, 4)
+        can = (raw[:, 0::2] + raw[:, 1::2] * r) / (r * r)  # generate_canonical<double, 53>
+        can = np.where(can >= 1.0, np.nextafter(1.0, 0.0), can)
+        u = 2.0 * can - 1.0
+        rr = u[:, 0] * u[:, 0] + u[:, 1] * u[:, 1]
+        ok = ~((rr > 1.0) | (rr == 0.0))
+        xs.append(u[ok, 0])
+        ys.append(u[ok, 1])
+        r2s.append(rr[ok])
+        have += int(ok.sum())
+    x = np.concatenate(xs)[:need]
+    y = np.concatenate(ys)[:need]
+    # libm log, as the C++ (NumPy's SIMD log may differ in the last bit)
+    mult = np.array([math.sqrt(-2 * math.log(v) / v) for v in np.concatenate(r2s)[:need].tolist()])
+    first, second = (y * mult).reshape(-1, 3), (x * mult).reshape(-1, 3)
+    val = np.empty((2 * len(first), 3))
+    val[0::2], val[1::2] = first, second
+    sd = np.array([rand_mag * d for d in spacing])
+    return xyz + (val[:n] * sd + 0.0)
+
+
+def compute_surface_area_cgal(st: MeasureState) -> list[float]:
+    """``compute_surface_area`` of SPIRE's USE_CGAL build: per membrane, its 6-connected surface voxels,
+    jittered (:func:`cgal_jitter`), reconstructed by CGAL's advancing front with the ``Perimeter(0.5 ·
+    uc_scale_ab)`` priority; the area is the sum of the triangle areas. Needs the ``cgal`` kernel build."""
+    from .._native import _kernels
+
+    if _kernels is None or not have_cgal():
+        raise RuntimeError("spire._kernels was built without CGAL (maturin develop --features cgal)")
+    from ..engines.exact.pipeline import voxel_points
+
+    g = st.geometry
+    pts = voxel_points(st.params, g)
+    out = []
+    for ii in range(int(0.5 * len(st.params.membranes))):
+        idx = surface_points(st.channel, g.shape, 2 * ii + 1, 6)
+        xyz = cgal_jitter(pts[idx].astype(np.float64), (g.dx, g.dy, g.dz))
+        area, _ = _kernels.afsr_area(np.ascontiguousarray(xyz).reshape(-1), 0.5 * st.params.uc_scale_ab)
+        out.append(float(area))
     return out
 
 
@@ -389,6 +471,7 @@ def update_measurements(
     unit_cell: bool = True,
     backend: str = "auto",
     out: Measurements | None = None,
+    area: str = "auto",
 ) -> Measurements:
     """One GUI measurement: ``setup_measurement`` then ``sp_qt::update_measurements``.
 
@@ -402,7 +485,7 @@ def update_measurements(
     if what == "volume":
         out.volumes = compute_volume(st)
     elif what == "area":
-        out.surface_area = compute_surface_area(st)
+        out.surface_area = compute_surface_area(st, area)
     elif what == "network":
         out.network = compute_channel_network(st, gs, backend)
     elif what == "percolation":

@@ -99,8 +99,8 @@ def refine(surf: Surface, X: np.ndarray, P: np.ndarray, steps: int = 3) -> np.nd
     """Distance from points ``X`` to ``f = c`` starting at foot points ``P`` (tools-png ``_refine``)."""
 
     def newton(P):
-        g = surf.grad(P)
-        return P - (surf(P) / np.maximum((g * g).sum(1), 1e-30))[:, None] * g
+        f, g = surf.value_grad(P)
+        return P - (f / np.maximum((g * g).sum(1), 1e-30))[:, None] * g
 
     for _ in range(steps):
         P = newton(newton(P))
@@ -111,8 +111,8 @@ def refine(surf: Surface, X: np.ndarray, P: np.ndarray, steps: int = 3) -> np.nd
     P = newton(newton(P))
     d = np.linalg.norm(X - P, axis=1)
     # a foot point must lie on f = c: where Newton did not converge, the distance is not valid
-    g = surf.grad(P)
-    off = np.abs(surf(P)) / np.maximum(np.linalg.norm(g, axis=1), 1e-30)
+    f, g = surf.value_grad(P)
+    off = np.abs(f) / np.maximum(np.linalg.norm(g, axis=1), 1e-30)
     ok = np.isfinite(d) & (off < 1e-6 * (2 * math.pi / max(surf.inv_a)))
     return np.where(ok, d, np.inf)
 

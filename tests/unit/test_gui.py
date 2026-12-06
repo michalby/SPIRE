@@ -193,3 +193,21 @@ def test_unitcell_lines():
     p.set_n_points_x(100)
     lines = unitcell_lines(p, derive(p))
     assert lines[0][:4] == (0, 100, 100, 100) and lines[2][:4] == (100, 100, 100, 0)
+
+
+def test_config_path_falls_back_to_bundle_when_frozen(tmp_path, monkeypatch):
+    import sys
+
+    from spire.gui import app
+
+    monkeypatch.chdir(tmp_path)
+    assert app.config_path("global_settings.conf") == "global_settings.conf"  # not frozen: as SPIRE
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    (bundle / "global_settings.conf").write_text("res_measure_perc = 76\n")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+    assert app.config_path("global_settings.conf") == str(bundle / "global_settings.conf")
+    (tmp_path / "global_settings.conf").write_text("")
+    assert app.config_path("global_settings.conf") == "global_settings.conf"  # the local file wins
+    assert app.config_path("other.conf") == "other.conf"

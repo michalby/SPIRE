@@ -31,7 +31,10 @@ features = ["pyo3/extension-module"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["parity: compares against golden data from the C++ build", "slow: long-running"]
+markers = [
+    "parity: compares against golden data from the C++ build",
+    "slow: long-running",
+]
 
 [tool.ruff]
 line-length = 120

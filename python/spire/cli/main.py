@@ -35,6 +35,26 @@ def _add_params(ap: argparse.ArgumentParser) -> None:
 def _add_engine(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--engine", choices=[e.value for e in Engine], default="exact",
                     help="exact: SPIRE's voxel method; continuous: distance-field method (default: exact)")
+    g = ap.add_argument_group("continuous engine")
+    g.add_argument("--projection", dest="cmode", choices=["count", "supersample", "ray"], default="count",
+                   help="count: solid nodes per column (like SPIRE); supersample: anti-aliased; ray: path "
+                        "length through the solid (default: count)")
+    g.add_argument("--samples", type=int, default=4, help="sub-steps per voxel for supersample / ray (default: 4)")
+    g.add_argument("--grid", choices=["spire", "centered"], default="spire",
+                   help="spire: the exact engine's nodes; centered: cell centres (default: spire)")
+
+
+def _options(args):
+    """The continuous-engine options from the command line, or ``None`` for the defaults / exact engine."""
+    if args.engine != Engine.CONTINUOUS.value:
+        if (args.cmode, args.samples, args.grid) != ("count", 4, "spire"):
+            raise ValueError("--projection, --samples and --grid need --engine continuous")
+        return None
+    from ..engines.continuous import Options
+
+    if args.samples < 1:
+        raise ValueError("--samples must be at least 1")
+    return Options(grid=args.grid, mode=args.cmode, samples=args.samples)
 
 
 def _apply_set(p: Params, items: list[str]) -> None:
@@ -97,7 +117,7 @@ def cmd_project(args) -> int:
     from ..core.image import write_pgm
 
     p = _params(args)
-    res = project(p, args.engine, _gs(args))
+    res = project(p, args.engine, _gs(args), options=_options(args))
     img = res.image(args.invert, args.scaling)
     img = I.post_process(img, _grains(args.grains), args.blur, args.noise, args.seed)
     out = Path(args.output)
@@ -140,7 +160,7 @@ def cmd_batch(args) -> int:
     post_seed = None if args.seed is None else args.seed + 1
     with B.ToolCallback(prefix, args.summary_format, args.noise, args.blur, _grains(args.grains) or (),
                         engine=args.engine, gs=_gs(args), seed=post_seed, invert=not args.no_invert,
-                        scaling=args.scaling) as cb:
+                        scaling=args.scaling, options=_options(args)) as cb:
         if args.mode == "ordered":
             plans = B.plan_ordered(bc)
             print(f"{len(plans)} projections ({bc.total_combinations()} combinations)")
@@ -168,7 +188,8 @@ def cmd_measure(args) -> int:
 
     p = _params(args)
     for what in args.what:
-        m = measure_slice(p, what, args.engine, _gs(args), unit_cell=not args.slice)
+        m = measure_slice(p, what, args.engine, _gs(args), unit_cell=not args.slice, options=_options(args),
+                          area=args.area)
         if what == "volume":
             total = sum(m.volumes)
             print("volumes " + " ".join(f"{v:.6g}" for v in m.volumes))
@@ -323,6 +344,9 @@ def build_parser() -> argparse.ArgumentParser:
     _add_engine(s)
     s.add_argument("what", nargs="+", choices=MEASURES)
     s.add_argument("--slice", action="store_true", help="measure the slice, not the primitive unit cell")
+    s.add_argument("--area", choices=["auto", "cgal", "voxel"], default="auto",
+                   help="exact engine: CGAL reconstruction (SPIRE's default build) or the voxel-face count; "
+                        "auto: CGAL if the kernels were built with it (default)")
     s.set_defaults(func=cmd_measure)
 
     s = sub.add_parser("export", help="write the grid, surface points, network or distributions (exact engine)")

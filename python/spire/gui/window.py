@@ -71,6 +71,12 @@ from .workers import Cancel, Progress, SerialWorker
 if TYPE_CHECKING:
     from ..batch import GuiCallback
 
+
+def _have_cgal() -> bool:
+    from ..measure import have_cgal
+
+    return have_cgal()
+
 RESOURCES = Path(__file__).parent / "resources"
 LICENSE_FILES = ("LICENSE_GPLv3.txt", "LICENSE_lGPLv3.txt", "LICENSE_mBSD.txt", "LICENSE_PNG.txt", "LICENSE_ZLIB.txt")
 SPACE_BETWEEN_ITEMS = 20
@@ -444,7 +450,10 @@ class MainWindow(QWidget):
             " <a href=\"https://zlib.net/zlib.html\">zlib</a> (zlib License)<br/>"
             "using <a href=\"https://www.qt.io/\">Qt</a> through"
             " <a href=\"https://doc.qt.io/qtforpython-6/\">PySide6</a>"
-            " published under <a href=\"https://www.gnu.org/licenses/lgpl-3.0.html\">GNU LGPL v3</a><br/>")
+            " published under <a href=\"https://www.gnu.org/licenses/lgpl-3.0.html\">GNU LGPL v3</a><br/>"
+            + ("using <a href=\"https://www.cgal.org/index.html\">CGAL</a>"
+               " published under <a href=\"https://www.gnu.org/licenses/gpl-3.0.html\">GPL v3</a><br/>"
+               if _have_cgal() else ""))
         for lab in (self.about_us, self.refs_ack):
             lab.setTextFormat(Qt.TextFormat.RichText)
             lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
@@ -1136,7 +1145,7 @@ class MainWindow(QWidget):
         self._measure("volume")
 
     def measure_area(self) -> None:
-        if self.engine() == Engine.EXACT.value and self.interactive:
+        if self.engine() == Engine.EXACT.value and self.interactive and not _have_cgal():
             QMessageBox.warning(self, "Area mesaurement",
                                 "You are not using CGAL to compute membrane surface area. Please note that the "
                                 "implementation used instead is only a crude approximation and may vary "

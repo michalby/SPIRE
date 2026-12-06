@@ -32,15 +32,16 @@ def project(p: Params, engine: Engine | str = Engine.EXACT, gs: GlobalSettings |
 
 
 def measure_slice(p: Params, what: str, engine: Engine | str = Engine.EXACT, gs: GlobalSettings | None = None,
-                  unit_cell: bool = True, backend: str = "auto", options=None):
+                  unit_cell: bool = True, backend: str = "auto", options=None, area: str = "auto"):
     """One measurement as the GUI's Measurements tab runs it (``volume``, ``area``, ``percolation``,
     ``network``). The exact engine reproduces SPIRE; the continuous engine measures on the true distance
-    field (sub-voxel volumes, mesh areas, distances to the analytic surface)."""
+    field (sub-voxel volumes, mesh areas, distances to the analytic surface). ``area`` (exact engine):
+    ``"cgal"``, ``"voxel"`` or ``"auto"`` (CGAL when the kernels were built with it, as SPIRE)."""
     from . import measure as M
 
     engine = Engine(engine)
     if engine is Engine.EXACT:
-        return M.update_measurements(p, what, gs, unit_cell, backend)
+        return M.update_measurements(p, what, gs, unit_cell, backend, area=area)
     from .engines.continuous import Options
     from .engines.continuous import compute_projection as continuous
     from .engines.continuous import measure as CM

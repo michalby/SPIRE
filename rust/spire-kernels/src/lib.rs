@@ -128,6 +128,58 @@ fn level_at(surface: u8, x: f64, y: f64, z: f64, inv_a: [f64; 3]) -> f64 {
     voxels::level(surface, x, y, z, inv_a)
 }
 
+/// Value and gradient of a Fourier-series surface (3, 5 or 6) at `n` Cartesian points (interleaved
+/// x, y, z); for the continuous engine. Returns `(values[n], gradients[3n])`, the gradients empty
+/// unless `with_grad`.
+#[pyfunction]
+#[pyo3(signature = (surface, xyz, inv_a, with_grad=true))]
+#[allow(clippy::type_complexity)]
+fn series_value_grad<'py>(
+    py: Python<'py>,
+    surface: u8,
+    xyz: PyReadonlyArray1<'py, f64>,
+    inv_a: [f64; 3],
+    with_grad: bool,
+) -> PyResult<(Bound<'py, PyArray1<f64>>, Bound<'py, PyArray1<f64>>)> {
+    if !matches!(surface, 3 | 5 | 6) {
+        return Err(PyValueError::new_err(
+            "surface must be a Fourier series (3, 5 or 6)",
+        ));
+    }
+    let data = xyz.as_slice()?;
+    if data.len() % 3 != 0 {
+        return Err(PyValueError::new_err("xyz length must be a multiple of 3"));
+    }
+    let (v, g) =
+        py.allow_threads(|| voxels::series_value_grad_many(surface, data, inv_a, with_grad));
+    Ok((v.into_pyarray(py), g.into_pyarray(py)))
+}
+
+#[cfg(feature = "cgal")]
+extern "C" {
+    fn spire_afsr_area(xyz: *const f64, n: usize, bound: f64, n_facets: *mut usize) -> f64;
+}
+
+/// CGAL advancing-front reconstruction of the (already jittered) membrane points and the area of its
+/// triangles, as SPIRE's `compute_surface_area` with USE_CGAL. Returns `(area, number of facets)`.
+#[cfg(feature = "cgal")]
+#[pyfunction]
+fn afsr_area(py: Python<'_>, xyz: PyReadonlyArray1<'_, f64>, bound: f64) -> PyResult<(f64, usize)> {
+    let data = xyz.as_slice()?.to_vec();
+    if data.len() % 3 != 0 {
+        return Err(PyValueError::new_err("xyz length must be a multiple of 3"));
+    }
+    let n = data.len() / 3;
+    let mut facets = 0usize;
+    // SAFETY: `data` holds 3n doubles and outlives the call; the shim only reads it.
+    let area =
+        py.allow_threads(|| unsafe { spire_afsr_area(data.as_ptr(), n, bound, &mut facets) });
+    if area.is_nan() {
+        return Err(PyValueError::new_err("CGAL surface reconstruction failed"));
+    }
+    Ok((area, facets))
+}
+
 /// `distance_transform::compute_max_radius_covering`; `dims` = [nx, ny, nz], `pix` = [dx, dy, dz].
 #[pyfunction]
 fn max_radius_covering<'py>(
@@ -183,7 +235,10 @@ fn _kernels(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(levels, m)?)?;
     m.add_function(wrap_pyfunction!(points, m)?)?;
     m.add_function(wrap_pyfunction!(level_at, m)?)?;
+    m.add_function(wrap_pyfunction!(series_value_grad, m)?)?;
     m.add_function(wrap_pyfunction!(max_radius_covering, m)?)?;
     m.add_function(wrap_pyfunction!(channel_skeletons, m)?)?;
+    #[cfg(feature = "cgal")]
+    m.add_function(wrap_pyfunction!(afsr_area, m)?)?;
     Ok(())
 }

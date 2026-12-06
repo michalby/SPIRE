@@ -215,6 +215,89 @@ pub fn points(jx: &[f64], iy: &[f64], kz: &[f64], frame: &[[f64; 3]; 3]) -> Vec<
     out
 }
 
+/// Value and analytic gradient of a Fourier-series surface (3 = Lonsdaleite, 5 = β-M, 6 = Σ⁺) at one
+/// Cartesian point, term by term. Used by the continuous engine's Newton refinement, which needs no bit
+/// parity; the value keeps the same operand order as `series`.
+pub fn series_value_grad(which: u8, xyz: [f64; 3], inv_a: [f64; 3]) -> (f64, [f64; 3]) {
+    let p = prepared(which);
+    let mut vals = [0f64; 64];
+    let mut ders = [0f64; 64];
+    for (i, &(func, mult, axis)) in p.factors.iter().enumerate() {
+        let ax = axis as usize;
+        let k = if mult == 0 {
+            inv_a[ax]
+        } else {
+            mult as f64 * inv_a[ax]
+        };
+        let (s, c) = (k * xyz[ax]).sin_cos();
+        if func == 0 {
+            vals[i] = s;
+            ders[i] = k * c;
+        } else {
+            vals[i] = c;
+            ders[i] = -k * s;
+        }
+    }
+    let mut acc = if p.const_negative {
+        -p.constant
+    } else {
+        p.constant
+    };
+    let mut g = [0f64; 3];
+    for (neg, coef, idx) in &p.terms {
+        let sgn = if *neg { -*coef } else { *coef };
+        let mut prod = *coef;
+        for &i in idx {
+            prod *= vals[i];
+        }
+        if *neg {
+            acc -= prod;
+        } else {
+            acc += prod;
+        }
+        for (a, &i) in idx.iter().enumerate() {
+            let mut d = sgn * ders[i];
+            for (b, &j) in idx.iter().enumerate() {
+                if a != b {
+                    d *= vals[j];
+                }
+            }
+            g[p.factors[i].2 as usize] += d;
+        }
+    }
+    (acc, g)
+}
+
+/// [`series_value_grad`] for `n` points (`xyz` interleaved); returns values and interleaved gradients
+/// (empty without `with_grad`: then only the values are computed, as `series` does).
+pub fn series_value_grad_many(
+    which: u8,
+    xyz: &[f64],
+    inv_a: [f64; 3],
+    with_grad: bool,
+) -> (Vec<f64>, Vec<f64>) {
+    let n = xyz.len() / 3;
+    let mut vals = vec![0f64; n];
+    if !with_grad {
+        let p = prepared(which);
+        vals.par_iter_mut().enumerate().for_each(|(i, v)| {
+            *v = series(p, [xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]], inv_a);
+        });
+        return (vals, Vec::new());
+    }
+    let mut grads = vec![0f64; 3 * n];
+    vals.par_iter_mut()
+        .zip(grads.par_chunks_mut(3))
+        .enumerate()
+        .for_each(|(i, (v, g))| {
+            let (val, gr) =
+                series_value_grad(which, [xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]], inv_a);
+            *v = val;
+            g.copy_from_slice(&gr);
+        });
+    (vals, grads)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -235,6 +318,35 @@ mod tests {
                     level(t, x, y, z, a).to_bits(),
                     series_naive(s, [x, y, z], a).to_bits()
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn series_gradient_matches_finite_differences() {
+        let a = [
+            2.0 * std::f64::consts::PI / 1.3,
+            2.0 * std::f64::consts::PI / 2.1,
+            2.0 * std::f64::consts::PI / 1.7,
+        ];
+        for which in [3u8, 5, 6] {
+            for &p in &[[0.11, 0.37, -0.52], [1.9, -0.4, 0.73]] {
+                let (v, g) = super::series_value_grad(which, p, a);
+                assert_eq!(v, super::level(which, p[0], p[1], p[2], a));
+                for ax in 0..3 {
+                    let h = 1e-6;
+                    let (mut lo, mut hi) = (p, p);
+                    lo[ax] -= h;
+                    hi[ax] += h;
+                    let fd = (super::level(which, hi[0], hi[1], hi[2], a)
+                        - super::level(which, lo[0], lo[1], lo[2], a))
+                        / (2.0 * h);
+                    assert!(
+                        (fd - g[ax]).abs() < 1e-5 * (1.0 + g[ax].abs()),
+                        "{which} {ax}: {fd} vs {}",
+                        g[ax]
+                    );
+                }
             }
         }
     }

@@ -401,6 +401,11 @@ SPIRE would order differently.
   `normal_distribution` port (`generate_canonical<double, 53>` from two 32-bit draws, Marsaglia polar with
   cached second value). T2 tolerance, because AFSR is sensitive to tiny ordering differences.
 * `continuous`: mesh area (§5 B7). This is the recommended default and has no CGAL dependency.
+* **Done (M8):** a C++ shim (`rust/spire-kernels/cgal/afsr.cpp`, cargo feature `cgal`) with the jitter
+  vectorised in Python (NumPy's legacy `RandomState(5489)` gives the same stream). The facets are summed in
+  a canonical order, because CGAL's order depends on heap addresses. Ties can also change the triangulation:
+  Σ⁺ rods in the golden cases take one of three, up to 4e-3 apart. The C++ hides this only because every
+  fresh process has the same heap layout.
 
 ---
 
@@ -557,7 +562,7 @@ Parameter matrix (about 400 cases, ~200 MB, stored with Git LFS or regenerated i
 | M5 ✅ | Continuous engine | move `_spire.py` in, 7 surfaces + gradients, non-cubic frame, SPIRE pixel grid, projection modes (count / supersample / ray), channel labels, continuous measurements, mesh export | 6–8 d |
 | M6 ✅ | Batch + CLIs + post-processing | batch lib, compat CLI, new CLI, tables generator, imaging with C++ semantics | 4–5 d |
 | M7 ✅ | GUI | PySide6 rebuild of all tabs, worker model, legend rendering, orientation SVG, engine switch, mesh export UI, diff view | 8–10 d |
-| M8 | Hardening and release | docs (user guide, engine differences, API), benchmarks, packaging (wheels + PyInstaller app bundles for Win/macOS/Linux, replacing the old precompiled Windows binaries), migration notes | 3–4 d |
+| M8 ✅ | Hardening and release | docs (user guide, engine differences, API), benchmarks, packaging (wheels + PyInstaller app bundles for Win/macOS/Linux, replacing the old precompiled Windows binaries), migration notes | 3–4 d |
 
 Total ≈ 45–55 working days for one developer. M2 is the critical path, because it unblocks the
 measurements and the GUI. M5 can run in parallel with M3/M4.
@@ -582,7 +587,7 @@ measurements and the GUI. M5 can run in parallel with M3/M4.
 | Set slice to UC / primitive UC | `set_slice_to_uc(0.1)`, `set_slice_to_primitive_uc` | `core.lattice` | T1 | ✅ M1 |
 | Merge adjacent channels | `merge_adjacent_channels` | `measure` | T1 | ✅ M3 |
 | Volumes | `compute_volume` | `measure` | T1 | ✅ M3 |
-| Areas: voxel faces / CGAL / mesh | `compute_surface_area` | `measure` | T1 / T2 / C | ◐ voxel faces ✅ M3; mesh ✅ M5 (continuous); CGAL ☐ |
+| Areas: voxel faces / CGAL / mesh | `compute_surface_area` | `measure` | T1 / T2 / C | ✅ voxel faces M3 (T1); mesh M5 (continuous); CGAL M8 (cargo feature `cgal`; jitter bit-exact, T2: CGAL's address-dependent tie-breaking, `cgal_areas.json`) |
 | Percolation threshold (periodic / not), max pore radius | `compute_percolation_threshold` | `measure` (scipy.ndimage labelling; a Rust kernel is not needed: 0.4 s at 76³) | T1 | ✅ M3 (scipy labelling + exact binary search; undefined case per §4.2) |
 | Topological network, min channel diameter, width distribution | `compute_channel_network` … | Rust + `measure` | T2 | ✅ M4 (T1, incl. point order) |
 | Max-radius-covering transform | `distance_transform::compute_max_radius_covering` | Rust | T1 | ✅ M4 (golden) |

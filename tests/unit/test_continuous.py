@@ -44,6 +44,27 @@ def test_gradient_matches_finite_differences(t):
     assert np.abs(num - S.grad(X)).max() < 1e-7 * max(1.0, np.abs(num).max())
 
 
+@pytest.mark.parametrize("t", [3, 5, 6])
+def test_native_series_matches_numpy(t):
+    from spire._native import have_kernels
+    from spire.core import level_sets as ls
+    from spire.engines.continuous.field import gradient
+
+    if not have_kernels():
+        pytest.skip("spire._kernels not built")
+    inv = (6.28, 3.63, 3.62) if t == 3 else (6.283, 6.283, 6.283)
+    S = Surface(t, inv, 0.1)
+    X = np.random.default_rng(t).uniform(-2, 2, (5, 7, 3))
+    f, g = S.value_grad(X)
+    ref_f = ls.value(t, X[..., 0], X[..., 1], X[..., 2], inv) - 0.1
+    ref_g = gradient(t, X[..., 0], X[..., 1], X[..., 2], inv)
+    assert f.shape == ref_f.shape and g.shape == ref_g.shape
+    np.testing.assert_allclose(f, ref_f, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(g, ref_g, rtol=0, atol=1e-10 * np.abs(ref_g).max())
+    np.testing.assert_array_equal(S(X), f)
+    np.testing.assert_array_equal(S.grad(X), g)
+
+
 @pytest.mark.parametrize("t", [0, 3, 5])
 def test_signed_distance_against_dense_surface(t):
     """|s| equals the distance to a dense, Newton-projected sampling of the surface."""

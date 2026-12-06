@@ -17,72 +17,86 @@ The fork adds a **Python port with Rust kernels** that does everything SPIRE doe
 Both engines share the same parameters, parameter files, GUI, batch tool and output formats. You
 choose the engine with one switch.
 
-> **Status: planning.** No port code is written yet. The full plan is in
-> **[`PORTING_PLAN.md`](PORTING_PLAN.md)**: architecture, a module-by-module mapping from C++ to Python
-> and Rust, the parity test strategy and milestones.
+> **Status:** the port is complete (milestones M0–M8 of [`PORTING_PLAN.md`](PORTING_PLAN.md)). The
+> `exact` engine's projections, measurements, exports, batch outputs, lookup tables and orientation
+> sketch are bit-for-bit identical to the C++ SPIRE on x86-64 Linux. The comparison runs against golden
+> data from the unchanged C++ sources. The exception is CGAL surface areas: CGAL's own results depend
+> on memory layout, so these agree to about 1e-15, and to within 0.4 % for rare ambiguous cases
+> ([details](docs/engines.md)).
+
+## Documentation
+
+- **[User guide](docs/user_guide.md):** installing; the desktop app, the `spire` command line, the
+  compatible batch tool and the Python library; parameters and the settings file.
+- **[The two engines](docs/engines.md):** how `exact` and `continuous` work, how their results differ,
+  and which to use.
+- **[Coming from the C++ SPIRE](docs/migration.md):** what carries over unchanged, and which behaviours
+  differ.
+- **[Benchmarks](docs/benchmarks.md)** and **[development](docs/development.md):** building, tests,
+  golden data, CI, wheels and app bundles.
+- **[`PORTING_PLAN.md`](PORTING_PLAN.md):** the design, the C++ → Python/Rust mapping and the feature
+  matrix.
+
+## Quick start
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install maturin
+.venv/bin/maturin develop --release -E gui,continuous
+.venv/bin/spire-gui                                   # the desktop app
+.venv/bin/spire project --set miller_l=2 --invert -o gyroid.png
+.venv/bin/spire project --engine continuous --projection ray --invert -o gyroid_ray.png
+.venv/bin/spire mesh --smooth 10 -o gyroid.stl        # 3D model of the same solid
+```
+
+```python
+from spire import Params, project
+p = Params(); p.set_hkl(1, 1, 0)
+img = project(p).image(invert=True)                   # uint8, as SPIRE's get_image
+```
 
 ---
 
-## What the port will offer (feature parity checklist)
+## Features
 
-Everything below exists in the C++ SPIRE and has to work in the port:
+Everything the C++ SPIRE does:
 
 - **Surfaces:** Gyroid, Diamond, Primitive, Lonsdaleite (hexagonal cell, `a : b : c = 1 : √3 : 1.7327`),
-  I-WP, β-M rods and Σ⁺ rods, using the same nodal and Fourier level-set formulas.
-- **Surface control:** level-set value *c*, or volume proportion of the first channel through SPIRE's lookup tables.
-- **Geometry:** unit-cell scale factors (xy and z), slice width, height and thickness, slice position along
-  the normal, orientation by Miller indices *hkl*, and resolution (*n<sub>x</sub>*, *n<sub>z</sub>*; *n<sub>y</sub>* follows the aspect ratio).
+  I-WP, β-M rods and Σ⁺ rods, with the same nodal and Fourier level-set formulas.
+- **Surface control:** the level-set value *c*, or the volume proportion of the first channel through
+  SPIRE's lookup tables.
+- **Geometry:**
+  - unit-cell scale factors (xy and z);
+  - slice width, height, thickness and position along the normal;
+  - orientation by Miller indices *hkl*;
+  - resolution (*n<sub>x</sub>*, *n<sub>z</sub>*; *n<sub>y</sub>* follows the aspect ratio).
 - **Orientation maths:** θ/φ from *hkl*; the smallest in-plane unit cell from the integer kernel of *(h k l)*
-  (IML `kernelLong`); the in-plane rotation so that the longer base vector *b₁* lies along the image x axis;
+  (IML `kernelLong`); the in-plane rotation that puts the longer base vector *b₁* along the image x axis;
   the periodicity length along the normal.
 - **Membranes:** any number of extra membranes at signed distances with given widths, and per-channel
-  "filled" flags (channel / membrane / channel / …).
-- **Projection image:** linear or log scaling, inversion, 8-bit greyscale PNG; optionally the
-  parameters printed in the image margin; unit-cell and orientation overlays.
-- **Measurements:** channel volumes, membrane surface areas (CGAL advancing-front reconstruction, or the
-  voxel-face fallback), percolation thresholds (largest sphere that passes through), maximal pore radius,
-  minimal channel diameter from the topological skeleton (homotopic thinning), and channel-width
-  distributions. Each can be run per slice or per primitive unit cell, at the resolutions set in the config.
-- **Batch creation:** lists `1,2,3` and ranges `start:stop:step` for any parameter, file prefix and
-  numbering, a `<prefix>_summary.txt` file, and "render parameters" / "render all parameters".
-- **Export:** the voxel grid as `x y z marked channel`, channel surface points, topological networks,
-  width distributions, and `write_parameters` / `read_parameters` files (the same text format, readable
-  by both the C++ SPIRE and the port).
-- **Command-line tools:** the batch tool, `get_channel_proportions` and `lookuptable_builder`.
-- **GUI:** a PySide6 (Qt 6) desktop app with the same tabs: Parameters, Measurements, Batch creation and Export.
-  It runs computations in background threads and shows a busy indicator for each task in the status bar.
-- **Config file:** `global_settings.conf` with the same keys (`res_measure_*`, `level_min_width`, base-vector colours).
+  "filled" flags.
+- **Projection image:** linear or log scaling, inversion, 8-bit greyscale PNG/PGM, the parameters printed
+  under the image, and unit-cell and orientation overlays.
+- **Measurements:** channel volumes, membrane areas (CGAL reconstruction or voxel faces), percolation thresholds, maximal pore radius, minimal
+  channel diameter from the topological skeleton, and channel-width distributions. Each runs per slice or
+  per primitive unit cell.
+- **Batch creation:** lists and ranges for any parameter, ordered or random, a summary file, and
+  post-processing (blur, grains, noise).
+- **Export:** the voxel grid, channel surface points, topological networks, width distributions and the
+  max-radius-covering transform. Parameter files are readable by both the C++ SPIRE and the port.
+- **Tools:** the batch tool (`spire-batch-compat`, option for option) and the lookup-table generator
+  (`spire tables`).
+- **GUI:** a PySide6 (Qt 6) app with SPIRE's tabs, controls and tooltips. Its background workers can be
+  stopped.
 
-Additions in the port, available with either engine:
+Added by the port:
 
-- a library API (`import spire`) and a command-line interface (`spire project …`, `spire batch …`, `spire measure …`);
-- 3D model export (STL/OBJ/PLY/GLB) with the `continuous` engine, the same output as the MISTER PLIS *SPIRE 3D model* tool;
-- the engine switch and a side-by-side difference view in the GUI.
-
-## Planned layout
-
-```
-python/spire/            pure-Python package (API, parameters, I/O, GUI, CLI)
-  core/                  geometry, lattice, level sets, lookup tables, image output
-  engines/exact/         port of surface_projection::compute_projection & measurements
-  engines/continuous/    MISTER PLIS signed-distance / implicit-solid engine (+ meshing)
-  gui/                   PySide6 application
-  cli/                   batch tool, get_channel_proportions, lookuptable_builder
-rust/spire-kernels/      PyO3 crate: EDT, homotopic thinning, percolation, voxel loops
-tests/parity/            golden outputs generated with the C++ build (bit-for-bit checks)
-src/, ext_libs/, …       the original C++ SPIRE (reference, kept unchanged)
-```
-
-## Why Python, and where Rust
-
-The arithmetic-heavy steps vectorise well in NumPy: evaluating the level sets on 10⁶–10⁸ points, the
-projection sum, image scaling and the continuous engine's k-d tree and Newton steps. Some steps are
-inherently serial graph and queue algorithms: SPIRE's own distance transform (where exact output
-matters), homotopic thinning with its lookup table, the percolation flood fills and the neighbourhood
-scans. In Python those would take minutes at the default 76³ voxels and hours at higher resolutions.
-They go into a small **Rust** extension (`spire-kernels`, built with maturin/PyO3, using rayon for
-threads). Each Rust kernel has a slow pure-Python reference twin, which keeps the kernels testable.
-Details and benchmarks to hit are in the plan.
+- the library API (`import spire`) and the `spire` command line, with parallel batches;
+- the `continuous` engine, with three projection modes (count, supersample, ray);
+- closed 3D models (STL/OBJ/PLY/GLB/OFF) of the projected solid;
+- the engine switch and a difference view in the app;
+- seeded post-processing and random batches;
+- app bundles for Windows, macOS and Linux, which replace the old precompiled Windows binaries.
 
 ## Building the original C++ SPIRE (for reference outputs)
 
@@ -101,13 +115,14 @@ make
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install maturin
-.venv/bin/maturin develop --release -E dev,continuous   # builds spire._kernels (Rust) in place
+.venv/bin/maturin develop --release -E dev,continuous,gui   # builds spire._kernels (Rust) in place
 .venv/bin/python -m pytest
 ```
 
-The package lives in `python/spire/`, the Rust crate in `rust/spire-kernels/`. Golden data from the
-C++ build is committed in `tests/parity/golden/`; [`tools/golden/`](tools/golden/README.md) has the
-harness that produces it (it needs only GMP, OpenBLAS, libpng and Boost headers, no Qt).
+The package is in `python/spire/` and the Rust crate in `rust/spire-kernels/`. Golden data from the C++
+build is committed in `tests/parity/golden/`. [`tools/golden/`](tools/golden/README.md) has the harness
+that produces it; the harness needs only GMP, OpenBLAS, libpng and Boost headers, not Qt. The layout,
+checks, CI and packaging are described in [docs/development.md](docs/development.md).
 
 ## License
 
