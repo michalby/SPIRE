@@ -45,12 +45,14 @@ def test_defaults_and_first_projection(app, win):
 
     assert win.p.n_points_x == 150 and win.p.n_points_z == 75
     assert win.invert_control.object().isChecked()
-    assert win.x_points_control.object().maximum() == 600 and win.z_points_control.object().maximum() == 250
+    assert win.x_points_control.object().maximum() >= 4000 and win.z_points_control.object().maximum() >= 4000
     assert win.channel_prop_control.object().maximum() == pytest.approx(99.99)  # until the combo changes
     assert win.uc_size_control_c.object().maximum() == pytest.approx(99.99)
     assert [win.controls.tabText(i) for i in range(win.controls.count())] == [
         "Parameters", "Measurements", "Batch creation", "Post Processing", "Export", "About", "License"]
     assert win.status_bar_status_p.text() == "Projection\n\nReady"
+    assert win.slice_thickness_control.object().singleStep() == 1.0
+    assert win.slice_position_control.object().singleStep() == 1.0
     ref = project(win.p).image(True, "LIN")
     np.testing.assert_array_equal(win.current_image(), ref)
     assert "Phi=    0" in win.status_bar_or.text()
@@ -66,25 +68,87 @@ def test_hkl_and_zero_hkl(app, win):
     assert "non-zero" in win.status_bar.currentMessage()
 
 
-def test_membranes_and_fills(app, win):
-    t = win.membranes_control
-    t.item(0, 1).setText("0.5")  # a wider main membrane is fine
-    assert win.p.membranes == [0.0, 0.5]
-    t.item(0, 1).setText("0.01")  # too thin: d and w are reset together
-    assert win.p.membranes == [0.0, 0.02]
-    assert "Innermost membrane" in win.status_bar.currentMessage()
-    win.add_membrane(0.3, 0.05)
-    assert win.p.membranes == [0.0, 0.02, 0.3, 0.05]
-    assert [c.text() for c in win.fill_channels] == ["Channel 1", "Membrane 1", "Channel 2", "Membrane 2",
-                                                     "Channel 3"]
-    win.fill_channels[0].setChecked(True)
+def test_layer_stack(app, win):
+    ls = win.layer_stack
+    assert [ls.table.item(r, 0).text() for r in range(ls.table.rowCount())] == [
+        "Channel 1", "Main membrane", "Channel 2"]
+    ls.add_membrane(1)  # outside, on the d > 0 side
+    assert win.p.membranes[:2] == [0.0, 0.02] and len(win.p.membranes) == 4 and win.p.membranes[2] > 0
+    assert win.p.channel_filled == [0, 1, 0, 1, 0]
+    ls.add_membrane(-1)
+    assert min(win.p.membranes[2::2]) < 0 and len(win.p.channel_filled) == 7
+    names = [ls.table.item(r, 0).text() for r in range(ls.table.rowCount())]
+    assert names == ["Channel 1", "Membrane 1", "Channel 2", "Main membrane", "Channel 3", "Membrane 2",
+                     "Channel 4"]
+    ls.table.cellWidget(0, 3).findChild(QtWidgets.QCheckBox).setChecked(True)  # fill channel 1
     assert win.p.channel_filled[0] == 1
-    t.setCurrentCell(0, 0)
-    win.rm_membrane()
-    assert t.rowCount() == 2
-    t.setCurrentCell(1, 0)
-    win.rm_membrane()
-    assert win.p.membranes == [0.0, 0.02]
+    ls.table.cellWidget(3, 2).setValue(0.1)  # main membrane width
+    assert win.p.membranes[:2] == [0.0, 0.1]
+    assert not ls.table.cellWidget(3, 1).isEnabled()  # the main membrane stays at d = 0
+    ls.table.selectRow(3)
+    assert not ls.remove_selected()
+    ls.table.selectRow(1)
+    assert ls.remove_selected()
+    assert len(win.p.membranes) == 4 and len(win.p.channel_filled) == 5
+    ls.add_membrane(0)  # a pair at +-d
+    d = sorted(win.p.membranes[2::2])
+    assert d[0] == pytest.approx(-d[-1])
+
+
+def test_layer_model_roundtrip():
+    from spire.gui.layers import layers_from, overlaps, to_params
+
+    mems, fills = [0.0, 0.05, 0.3, 0.02, -0.2, 0.04], [1, 0, 1, 1, 0, 0, 1]
+    layers = layers_from(mems, fills)
+    assert [ly.d for ly in layers if ly.kind == "membrane"] == [-0.2, 0.0, 0.3]
+    assert [int(ly.fill) for ly in layers] == fills  # fills are already in space order
+    m2, f2 = to_params(layers)
+    assert m2[:2] == [0.0, 0.05] and sorted(m2[2::2]) == [-0.2, 0.3] and f2 == fills
+    assert overlaps(layers_from([0.0, 0.3, 0.1, 0.1], [0, 1, 0, 1, 0])) == [(1, 2)]
+
+
+def test_membrane_change_reuses_shell(app, win):
+    win.compute_projection()
+    wait(app, win.w_proj)
+    first = win.shell_cache.value
+    win.layer_stack.table.cellWidget(1, 2).setValue(0.08)
+    win.compute_projection()
+    wait(app, win.w_proj)
+    assert win.shell_cache.value is first
+    from spire.api import project
+
+    np.testing.assert_array_equal(win.result.projection, project(win.p).projection)
+
+
+def test_large_resolution_is_checked_not_capped(app, win, monkeypatch):
+    import spire.gui.window as W
+
+    win.x_points_control.object().setValue(3000)
+    assert win.p.n_points_x == 3000
+    monkeypatch.setattr(W, "physical_memory", lambda: 2**30)  # pretend 1 GB
+    win.compute_projection()  # refused (non-interactive) instead of running out of memory
+    assert "not computed" in win.status_bar.currentMessage()
+    assert not win.w_proj.busy
+
+
+def test_save_image_and_parameters(app, win, tmp_path):
+    from spire.core.paramfile import read_parameters
+
+    png, txt = win.save_image_and_parameters(str(tmp_path / "gyr.png"))
+    assert png.endswith("gyr.png") and txt.endswith("gyr.txt")
+    assert I.read_png(png).shape[0] > 0
+    assert read_parameters(txt).membranes == win.p.membranes
+
+
+def test_section_sketch():
+    from spire.gui.orientation_svg import box_plane_section, section_visualization
+
+    s3 = 1 / np.sqrt(3)
+    assert len(box_plane_section([1, 1, 1], [s3, s3, s3], 0.0)) == 6  # (111): a hexagon
+    assert len(box_plane_section([1, 1, 1], [0, 0, 1], 0.0)) == 4
+    assert box_plane_section([1, 1, 1], [0, 0, 1], 2.0) == []
+    svg = section_visualization(Params(h=1, k=1, l=1))
+    assert svg.count("<polygon") == 7
 
 
 def test_level_parameter_switch_rebuilds_batch_fields(app, win):
@@ -99,7 +163,8 @@ def test_level_parameter_switch_rebuilds_batch_fields(app, win):
 def test_measure_volume(app, win):
     win.measure_vol()
     wait(app, win.w_meas)
-    vals = [float(win.measurements_uc.object().item(r, 0).text()) for r in range(3)]
+    loc = win.qloc  # the numbers follow the system's locale (e.g. decimal commas)
+    vals = [loc.toDouble(win.measurements_uc.object().item(r, 0).text())[0] for r in range(3)]
     assert vals[0] == pytest.approx(vals[2]) and sum(vals) == pytest.approx(1.0, abs=1e-6)
     assert win.measurements_pixinfo_uc[1].text().startswith("(0.0132")
     assert win.button_measure_vol.isEnabled()

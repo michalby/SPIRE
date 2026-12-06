@@ -9,6 +9,7 @@ use numpy::{IntoPyArray, PyArray1, PyReadonlyArray1};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
+pub mod channels;
 pub mod edt;
 pub mod mrct;
 pub mod thinning;
@@ -226,12 +227,47 @@ fn channel_skeletons<'py>(
     Ok(out.into_iter().map(|v| v.into_pyarray(py)).collect())
 }
 
+/// Channels, membranes, colouring and the z-sum in one pass (see `channels.rs`).
+#[pyfunction]
+#[allow(clippy::type_complexity)]
+fn compose<'py>(
+    py: Python<'py>,
+    grid: PyReadonlyArray1<'py, i16>,
+    sign: PyReadonlyArray1<'py, i16>,
+    dmap: PyReadonlyArray1<'py, f32>,
+    membranes: Vec<f64>,
+    filled: Vec<i32>,
+    dims: [usize; 3],
+) -> PyResult<(
+    Bound<'py, PyArray1<i16>>,
+    Bound<'py, PyArray1<i16>>,
+    Bound<'py, PyArray1<f32>>,
+)> {
+    let n = dims[0] * dims[1] * dims[2];
+    let (g, s, d) = (grid.as_slice()?, sign.as_slice()?, dmap.as_slice()?);
+    if g.len() != n || s.len() != n || d.len() != n {
+        return Err(PyValueError::new_err("array sizes do not match dims"));
+    }
+    if membranes.len() < 2 || !membranes.len().is_multiple_of(2) {
+        return Err(PyValueError::new_err(
+            "membranes must be (distance, width) pairs, at least one",
+        ));
+    }
+    let (go, co, pr) = py.allow_threads(|| channels::compose(g, s, d, &membranes, &filled, dims));
+    Ok((
+        go.into_pyarray(py),
+        co.into_pyarray(py),
+        pr.into_pyarray(py),
+    ))
+}
+
 #[pymodule]
 fn _kernels(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(kernels_version, m)?)?;
     m.add_function(wrap_pyfunction!(edt_sq, m)?)?;
     m.add_function(wrap_pyfunction!(edt_line, m)?)?;
     m.add_function(wrap_pyfunction!(classify, m)?)?;
+    m.add_function(wrap_pyfunction!(compose, m)?)?;
     m.add_function(wrap_pyfunction!(levels, m)?)?;
     m.add_function(wrap_pyfunction!(points, m)?)?;
     m.add_function(wrap_pyfunction!(level_at, m)?)?;

@@ -18,7 +18,7 @@ SMALL = [c for c in CASES if c["scalars"]["n_points_x"] * c["scalars"]["n_points
 
 def _check(case, backend):
     g = load_golden(case["name"])
-    res = compute_projection(params_from_case(case), backend=backend)
+    res = compute_projection(params_from_case(case), backend=backend, with_dist2=True)
     assert np.array_equal(res.channel, g["channel"]), "channel"
     assert np.array_equal(res.dist2, g["dist2"]), "dist2"
     assert np.array_equal(res.grid, g["grid"]), "grid"

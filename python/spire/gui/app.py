@@ -28,6 +28,9 @@ def main(argv: list[str] | None = None) -> int:
     from .window import MainWindow
 
     app = QApplication.instance() or QApplication([sys.argv[0], *qt_args])
+    QApplication.setApplicationName("SPIRE")  # the macOS app menu, settings and dialogs use it
+    QApplication.setApplicationDisplayName("SPIRE")
+    QApplication.setOrganizationName("SPIRE")
     w = MainWindow(GlobalSettings.load(config_path(args.config)))
     if args.params:
         w.read_parameters(args.params)

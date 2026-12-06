@@ -31,6 +31,21 @@ in `tests/parity/golden/`; [`tools/golden/`](../tools/golden/README.md) shows ho
 
 Use it to reproduce published figures, to continue old batches or to compare with SPIRE numbers.
 
+### Speed
+
+The image needs only the column sums of the coloured grid, so the port differs from SPIRE in three ways.
+None of them changes a single voxel:
+
+- SPIRE runs a second distance transform on the membrane grid before colouring and never uses it for the
+  image. The port skips it (`compute_projection(..., with_dist2=True)` still computes it).
+- Channel labels, membranes, colours and the z-sum are one parallel Rust pass (`spire._kernels.compose`),
+  without grid-sized float64 temporaries.
+- The shell and its distance map depend only on the surface, slice and resolution. `ShellCache` keeps them,
+  so changing a membrane or a fill reuses them; the app does this.
+
+At 600 × 600 × 250 voxels on an Apple M-series machine: 3.1 s before, 1.1 s now, and 65 ms after a
+membrane or fill change.
+
 ## `continuous`: the distance-field method
 
 This is the method of the MISTER PLIS *SPIRE 3D model* tool (`tools-png/_spire.py`), extended to all

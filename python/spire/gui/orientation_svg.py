@@ -3,6 +3,7 @@
 """
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 from ..config import GlobalSettings
@@ -126,4 +127,80 @@ def slice_visualization(p: Params, gs: GlobalSettings | None = None) -> str:
     return draw_slice_visualization(uc_base(p), UNITCELL_DIM[p.type], gs)
 
 
-__all__ = ["draw_slice_visualization", "slice_visualization", "uc_base"]
+# ------------------------------------------------------------------ the true section (new)
+
+
+def _norm(v: Sequence[float]) -> float:
+    return math.sqrt(la.dot(v, v))
+
+
+def box_plane_section(half: Sequence[float], n: Sequence[float], d: float) -> list[list[float]]:
+    """The polygon where the plane ``n·x = d`` (``n`` a unit vector) cuts the box ``|x_i| <= half[i]``,
+    in order around the plane; empty when the plane misses the box."""
+    corners = [[sx * half[0], sy * half[1], sz * half[2]] for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+    pts: list[list[float]] = []
+    eps = 1e-12 * max(half)
+    for i, a in enumerate(corners):
+        for b in corners[i + 1:]:
+            if sum(1 for u, v in zip(a, b, strict=True) if u != v) != 1:
+                continue  # not an edge
+            sa, sb = la.dot(n, a) - d, la.dot(n, b) - d
+            if sa * sb > 0 or (abs(sa) < eps and abs(sb) < eps):
+                continue
+            t = sa / (sa - sb) if sa != sb else 0.0
+            q = [a[c] + t * (b[c] - a[c]) for c in range(3)]
+            if all(_norm([q[c] - r[c] for c in range(3)]) > 1e-9 * max(half) for r in pts):
+                pts.append(q)
+    if len(pts) < 3:
+        return []
+    cx = [sum(q[c] for q in pts) / len(pts) for c in range(3)]
+    u, v = orthogonal_base(n)
+    return sorted(pts, key=lambda q: math.atan2(la.dot(v, [q[c] - cx[c] for c in range(3)]),
+                                                la.dot(u, [q[c] - cx[c] for c in range(3)])))
+
+
+def wrapped_offset(p: Params) -> float:
+    """``slice_position`` moved by whole lattice periods along the normal, so the plane stays in the cell."""
+    geo = derive(p, check_n_points_y=False)
+    hkl = [p.h, p.k, p.l]
+    gcd = math.gcd(math.gcd(abs(hkl[0]), abs(hkl[1])), abs(hkl[2])) or 1
+    g_vec = la.mat_vec(geo.cell.A_rec, [c / gcd for c in hkl])
+    period = 1.0 / _norm(g_vec) if _norm(g_vec) > 0 else 0.0
+    d = p.slice_position
+    if period > 0:
+        d -= round(d / period) * period
+    return d
+
+
+def section_visualization(p: Params, gs: GlobalSettings | None = None) -> str:
+    """The orientation sketch with the real cut: the unit cell (with its scale factors) and the polygon where
+    the slice plane at ``slice_position`` intersects it. ``slice_visualization`` keeps SPIRE's sketch, a
+    square turned to the slice orientation."""
+    gs = gs or GlobalSettings()
+    geo = derive(p, check_n_points_y=False)
+    base = uc_base(p)
+    x = la.unit(base[0:3])
+    y = la.unit(base[3:6])
+    z = la.unit(base[6:9])
+    a = 50.0
+    k = a / max(geo.cell.a) * 2.0
+    half = [0.5 * k * c for c in geo.cell.a]
+    lx, ly, lz = half
+    c1, c2, c3, c4 = [-lx, -ly, -lz], [-lx, ly, -lz], [lx, ly, -lz], [lx, -ly, -lz]
+    c5, c6, c7, c8 = [-lx, -ly, lz], [-lx, ly, lz], [lx, ly, lz], [lx, -ly, lz]
+    cube = ("black", "grey", 2.0, 0.25)
+    section = box_plane_section(half, z, k * wrapped_offset(p))
+    plane = [(section, "blue", "#3b6ff5", 2.0, 0.55)] if section else []
+    polys = [([c1, c4, c8, c5], *cube), ([c1, c2, c6, c5], *cube), ([c4, c3, c7, c8], *cube),
+             ([c1, c2, c3, c4], *cube), *plane, ([c2, c3, c7, c6], *cube), ([c5, c6, c7, c8], *cube)]
+    phi_proj, theta_proj = 5.061455, 3.49066
+    n_proj = la.mat_vec(la.rot_z(phi_proj), la.mat_vec(la.rot_y(theta_proj), [1.0, 0.0, 0.0]))
+    o = [c * k * wrapped_offset(p) for c in z]
+    lines = [(o, [o[c] + 0.6 * a * z[c] for c in range(3)], gs.g_color_n, 3.0),
+             (o, [o[c] + 0.4 * a * x[c] for c in range(3)], gs.g_color_b1, 1.5),
+             (o, [o[c] + 0.4 * a * y[c] for c in range(3)], gs.g_color_b2, 1.5)]
+    return project_svg(n_proj, (75, 75), (150, 150), [0.0, 0.0, 0.0], polys, lines)
+
+
+__all__ = ["box_plane_section", "draw_slice_visualization", "section_visualization", "slice_visualization",
+           "uc_base", "wrapped_offset"]

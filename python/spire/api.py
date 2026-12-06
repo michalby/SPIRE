@@ -15,16 +15,18 @@ from .params import Params
 
 
 def project(p: Params, engine: Engine | str = Engine.EXACT, gs: GlobalSettings | None = None,
-            backend: str = "auto", options=None, progress=None) -> ProjectionResult:
+            backend: str = "auto", options=None, progress=None, cache=None) -> ProjectionResult:
     """``update_geometry`` + ``compute_projection`` with the chosen engine.
 
-    ``options`` is :class:`spire.engines.continuous.Options` for the continuous engine.
+    ``options`` is :class:`spire.engines.continuous.Options` for the continuous engine. ``cache`` (exact
+    engine) is a :class:`spire.engines.exact.pipeline.ShellCache` that skips the shell and distance transform
+    when only the membranes or fills changed since the last call.
     """
     engine = Engine(engine)
     if engine is Engine.EXACT:
         from .engines.exact import compute_projection
 
-        return compute_projection(p, gs, backend)
+        return compute_projection(p, gs, backend, cache=cache)
     from .engines.continuous import compute_projection as continuous
 
     kw = {} if progress is None else {"progress": progress}

@@ -54,8 +54,9 @@ Start it with `spire-gui`, or `python -m spire.gui`:
   the app bundle falls back to its own copy).
 - `--params FILE` opens a parameter file.
 
-The window has the same tabs and controls as SPIRE. Each control has the same range, default and
-tooltip.
+The window has the same tabs as SPIRE and most of its controls, ranges, defaults and tooltips. On macOS it
+uses the system's file dialogs and menu bar (File, Projection, Help) with the usual shortcuts: ⌘O opens
+parameters, ⌘S saves the image, ⇧⌘S saves the image and its parameters, ⌘R computes the projection.
 
 | Tab | What it does |
 |---|---|
@@ -72,6 +73,16 @@ Controls that SPIRE does not have:
   mode (count, supersample, ray).
 - **Difference view:** computes both engines and shows the absolute difference of their projections.
 - **Export → 3D model:** voxel size, smoothing, decimation and the smallest piece to keep.
+- **Layer stack** (replaces SPIRE's membrane table and "Fill in projection" boxes): the channels and
+  membranes in the order they lie across the surface, each with its distance, width and a Fill box, and a
+  cross-section strip drawn to scale. **+** adds a membrane on either side, or a pair at ±d; **−** removes
+  the selected one (the main membrane at d = 0 stays). Overlapping membranes are flagged.
+- **Save Image + Parameters:** one save panel writes `NAME.png` and `NAME.txt`.
+- **Orientation sketch:** shows the polygon where the slice plane, at its position, really cuts the unit
+  cell (SPIRE draws a square turned to the slice orientation).
+- **Resolution:** up to 10000 points in x and z (SPIRE: 600 and 250). Before a projection that would need
+  more than half of the computer's memory, the app asks first. Spin-box arrows apply at once; the slice
+  thickness, height, width and position step by 1.
 
 The status bar shows the unit cell, the orientation, the pixel size, a colour legend for the base
 vectors and a Ready/Busy indicator each for projections and measurements. Long jobs run in the

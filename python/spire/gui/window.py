@@ -11,6 +11,10 @@ or bugs, are listed in docs/ (and below where they happen):
   reading a parameter file because each spin box sent its own hkl change);
 * the unit-cell z scale is editable for Lonsdaleite (the C++ looks for a "Wurtzite" type that does not
   exist, so it was never editable and always followed xy).
+
+Changes for macOS and usability (not in the C++): native file dialogs and menu bar with shortcuts, one
+layer stack for membranes and fills, the true slice section in the orientation sketch, spin-box arrows
+that apply at once (slice sizes step by 1), resolutions far beyond 600, and "Save Image + Parameters".
 """
 from __future__ import annotations
 
@@ -19,8 +23,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
-from PySide6.QtCore import QByteArray, QLocale, QSignalBlocker, Qt, Signal
-from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtCore import QByteArray, QLocale, QSettings, QSignalBlocker, QStandardPaths, Qt, Signal
+from PySide6.QtGui import QAction, QIcon, QKeySequence, QPixmap
 from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtWidgets import (
     QBoxLayout,
@@ -33,6 +37,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QMenuBar,
     QMessageBox,
     QProgressBar,
     QPushButton,
@@ -64,7 +69,8 @@ from ..params import (
     derive,
 )
 from . import tooltips as T
-from .orientation_svg import slice_visualization
+from .layers import LayerStack
+from .orientation_svg import section_visualization
 from .render import draw_unitcell, save_png_legend, to_qimage
 from .workers import Cancel, Progress, SerialWorker
 
@@ -83,6 +89,17 @@ SPACE_BETWEEN_ITEMS = 20
 CSL = re.compile(r"^([+-]?([0-9]+[.])?[0-9]+)+(,([+-]?([0-9]+[.])?[0-9]+))*$")
 RANGE = re.compile(r"^(([+-]?([0-9]+[.])?[0-9]+):([+-]?([0-9]+[.])?[0-9]+):([+-]?([0-9]+[.])?[0-9]+))?$")
 HEXAGONAL = (3,)  # types whose z scale is independent of xy
+MAX_POINTS = 10000  # resolution limit of the spin boxes (SPIRE: 600 in x, 250 in z); memory is checked instead
+BYTES_PER_VOXEL = 20  # exact engine: shell, signs, distances, output grid and channels, EDT work space
+
+
+def physical_memory() -> int:
+    import os
+
+    try:
+        return int(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
+    except (ValueError, OSError, AttributeError):  # pragma: no cover - platform dependent
+        return 0
 
 
 class Labeled:
@@ -139,12 +156,12 @@ def _spin(lo: int, hi: int, value: int | None = None) -> QSpinBox:
 
 
 # ------------------------------------------------------------------ jobs (run in worker threads)
-def _project_job(p: Params, engine: str, gs: GlobalSettings, mode: str, compare: bool):
+def _project_job(p: Params, engine: str, gs: GlobalSettings, mode: str, compare: bool, cache=None):
     from ..api import project
     from ..engines.continuous import Options
 
     opt = Options(mode=mode)
-    res = project(p, engine, gs, options=opt)
+    res = project(p, engine, gs, options=opt, cache=cache)
     other = None
     if compare:
         other_engine = Engine.CONTINUOUS if Engine(engine) is Engine.EXACT else Engine.EXACT
@@ -215,7 +232,10 @@ class MainWindow(QWidget):
         self.sp_stat_state = 0
         self.img_pix = QPixmap(100, 100)
         self.img_pix.fill(Qt.GlobalColor.white)
-        self.fill_channels: list[QCheckBox] = []
+        from ..engines.exact.pipeline import ShellCache
+
+        self.shell_cache = ShellCache()
+        self.settings = QSettings("SPIRE", "SPIRE")
         self.batch_values: list[Labeled] = []
         self.batch_cancel: Cancel | None = None
         self.batch_callback: GuiCallback | None = None
@@ -231,8 +251,8 @@ class MainWindow(QWidget):
         self.update_gui_from_sp()
         self.read_membranes()
         self.update_measurements_structure()
-        self.update_fill_channels()
         self.set_up_signals_and_slots()
+        self.set_up_menus()
         self.set_state(0, 0)
         self.set_state(1, 0)
         self.compute_projection()
@@ -240,6 +260,7 @@ class MainWindow(QWidget):
     # ---------------------------------------------------------------- UI
     def set_up_ui(self) -> None:  # noqa: PLR0915 - one long builder, as in C++
         self.controls = QTabWidget(self)
+        self.controls.setDocumentMode(True)
         self.parameters_widget = QWidget(self.controls)
         self.measurement_widget = QWidget(self.controls)
         self.batch_widget = QWidget(self.controls)
@@ -272,7 +293,7 @@ class MainWindow(QWidget):
             for lst in (self.measurements_pixinfo_slice, self.measurements_pixinfo_uc):
                 lab = QLabel(self.measurement_widget)
                 lab.setWordWrap(True)
-                lab.setStyleSheet("font: 9pt;")
+                lab.setAttribute(Qt.WidgetAttribute.WA_MacSmallSize)
                 lst.append(lab)
         self.measurements_pixinfo_slice[0].setText("Voxel sizes (dx,dy,dz):")
         self.measurements_pixinfo_uc[0].setText("Voxel sizes (dx,dy,dz):")
@@ -295,10 +316,11 @@ class MainWindow(QWidget):
         self.model_surface = QCheckBox("Surface only (open sheet, not the solid)", self.save_widget)
 
         # parameters: buttons
-        self.button_save = QPushButton("Save Image", self.parameters_widget)
+        self.button_save = QPushButton("Save Image…", self.parameters_widget)
+        self.button_save_both = QPushButton("Save Image + Parameters…", self.parameters_widget)
         self.button_render = QPushButton("Compute Projection", self.parameters_widget)
-        self.button_read_pars = QPushButton("Read parameters", self.parameters_widget)
-        self.button_write_pars = QPushButton("Write parameters", self.parameters_widget)
+        self.button_read_pars = QPushButton("Open Parameters…", self.parameters_widget)
+        self.button_write_pars = QPushButton("Save Parameters…", self.parameters_widget)
         self.button_measure_vol = QPushButton("Measure Volume", self.measurement_widget)
         self.button_measure_area = QPushButton("Measure Area", self.measurement_widget)
         self.button_measure_percthres = QPushButton("Compute percolation threshold", self.measurement_widget)
@@ -328,12 +350,12 @@ class MainWindow(QWidget):
         self.orientation_visualisation.setMinimumSize(120, 120)
 
         # slice
-        self.slice_thickness_control = Labeled("hl", "Slice Thickness", _dspin(0.001, 10000, 0.001, 3),
+        self.slice_thickness_control = Labeled("hl", "Slice Thickness", _dspin(0.001, 10000, 1.0, 3),
                                                self.parameters_widget)
-        self.slice_height_control = Labeled("hl", "Slice Height", _dspin(0.001, 10000, 0.001, 3),
+        self.slice_height_control = Labeled("hl", "Slice Height", _dspin(0.001, 10000, 1.0, 3),
                                             self.parameters_widget)
-        self.slice_width_control = Labeled("hl", "Slice Width", _dspin(0.001, 10000, 0.001, 3), self.parameters_widget)
-        self.slice_position_control = Labeled("hl", "Slice Position", _dspin(-1000, 1000, 0.01, 3),
+        self.slice_width_control = Labeled("hl", "Slice Width", _dspin(0.001, 10000, 1.0, 3), self.parameters_widget)
+        self.slice_position_control = Labeled("hl", "Slice Position", _dspin(-1000, 1000, 1.0, 3),
                                               self.parameters_widget)
         self.button_set_to_uc_dim = QPushButton("Set to UC", self.parameters_widget)
         self.draw_uc_control = QCheckBox(self.parameters_widget)
@@ -342,22 +364,12 @@ class MainWindow(QWidget):
         self.miller_k_control = Labeled("hl", "k", _spin(-500, 500), self.parameters_widget)
         self.miller_l_control = Labeled("hl", "l", _spin(-500, 500), self.parameters_widget)
 
-        # membranes
-        self.membranes_control = QTableWidget(0, 2, self.parameters_widget)
-        self.membranes_control.setHorizontalHeaderLabels(["Distance", "Width"])
-        self.membranes_control.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.add_membrane_control = QPushButton("Add", self.parameters_widget)
-        self.rm_membrane_control = QPushButton("Remove", self.parameters_widget)
-        self.membranes_label = QLabel("Membranes", self.parameters_widget)
-        self.fill_channels_label = QLabel("Fill in projection:", self.parameters_widget)
-        self.fill_channels_control_container = QScrollArea(self.parameters_widget)
-        self.fill_channels_control_content = QWidget(self.fill_channels_control_container)
-        self.fill_channels_container_layout = QVBoxLayout(self.fill_channels_control_content)
-        self.fill_channels_control_container.setWidget(self.fill_channels_control_content)
+        # membranes and fills: one layer stack
+        self.layer_stack = LayerStack(self.parameters_widget)
 
         # resolution, image
-        self.x_points_control = Labeled("vl", "X resolution", _spin(1, 600), self.parameters_widget)
-        self.z_points_control = Labeled("vl", "Z resolution", _spin(1, 250), self.parameters_widget)
+        self.x_points_control = Labeled("vl", "X resolution", _spin(1, MAX_POINTS), self.parameters_widget)
+        self.z_points_control = Labeled("vl", "Z resolution", _spin(1, MAX_POINTS), self.parameters_widget)
         self.image_scaling_control = Labeled("vl", "Scaling", QComboBox(), self.parameters_widget)
         for i, s in enumerate(IMG_SCALING_CHOICES):
             self.image_scaling_control.object().insertItem(i, s)
@@ -581,14 +593,6 @@ class MainWindow(QWidget):
         slice_settings.addItem(h_spacer[3])
         slice_settings.addWidget(self.orientation_visualisation)
         slice_settings.addItem(h_spacer[4])
-        mem_buttons = QHBoxLayout()
-        for memw in (self.membranes_label, self.add_membrane_control, self.rm_membrane_control):
-            mem_buttons.addWidget(memw)
-        mem_buttons.addItem(h_spacer[5])
-        mem_buttons.addWidget(self.fill_channels_label)
-        mem = QHBoxLayout()
-        mem.addWidget(self.membranes_control)
-        mem.addWidget(self.fill_channels_control_container)
         pw = QVBoxLayout(self.parameters_widget)
         half = SPACE_BETWEEN_ITEMS // 2
         pw.addLayout(structure)
@@ -602,8 +606,7 @@ class MainWindow(QWidget):
         pw.insertSpacing(-1, half)
         pw.addWidget(_hline(self.parameters_widget))
         pw.insertSpacing(-1, half)
-        pw.addLayout(mem_buttons)
-        pw.addLayout(mem)
+        pw.addWidget(self.layer_stack)
         pw.addItem(v_spacer[4])
         pw.insertSpacing(-1, half)
         pw.addWidget(_hline(self.parameters_widget))
@@ -617,7 +620,7 @@ class MainWindow(QWidget):
         for w in (self.button_render, self.autoupdate_control, self.render_pars_to_img_control):
             proj.addWidget(w)
         savewrite = QVBoxLayout()
-        for w in (self.button_write_pars, self.button_read_pars, self.button_save):
+        for w in (self.button_read_pars, self.button_write_pars, self.button_save, self.button_save_both):
             savewrite.addWidget(w)
         buttons_layout.addLayout(savewrite)
         buttons_layout.addItem(h_spacer[6])
@@ -669,10 +672,10 @@ class MainWindow(QWidget):
             (self.invert_control.object(), T.INVERT_TOOLTIP), (self.autoupdate_control, T.AUTOUPDATE_TOOLTIP),
             (self.render_pars_to_img_control, T.RENDER_PARS_TO_IMG_TOOLTIP),
             (self.image_scaling_control.object(), T.IMAGE_SCALING_TOOLTIP),
-            (self.membranes_control, T.MEMBRANES_SETTINGS_TOOLTIP),
-            (self.add_membrane_control, T.MEMBRANES_ADD_TOOLTIP),
-            (self.rm_membrane_control, T.MEMBRANES_REMOVE_TOOLTIP),
-            (self.fill_channels_control_container, T.CHANNEL_FILL_TOOLTIP),
+            (self.layer_stack.table, T.MEMBRANES_SETTINGS_TOOLTIP + "\n\n" + T.CHANNEL_FILL_TOOLTIP),
+            (self.layer_stack.add_button, T.MEMBRANES_ADD_TOOLTIP),
+            (self.layer_stack.remove_button, T.MEMBRANES_REMOVE_TOOLTIP),
+            (self.button_save_both, "Saves the image as NAME.png and its parameters as NAME.txt"),
             (self.button_measure_vol, T.BUTTON_MEASURE_V), (self.button_measure_area, T.BUTTON_MEASURE_A),
             (self.button_measure_percthres, T.BUTTON_MEASURE_PERCTHRES), (self.button_render, T.BUTTON_RENDER),
             (self.button_save, T.BUTTON_SAVE), (self.button_read_pars, T.BUTTON_READ_PARS),
@@ -703,7 +706,9 @@ class MainWindow(QWidget):
         for sb in (self.x_points_control, self.z_points_control, self.uc_size_control_a, self.uc_size_control_c,
                    self.channel_prop_control, self.slice_thickness_control, self.slice_height_control,
                    self.slice_width_control, self.slice_position_control):
-            sb.object().editingFinished.connect(self.set_parameter)
+            # the arrows apply at once; typed values when Return is pressed or the field is left
+            sb.object().setKeyboardTracking(False)
+            sb.object().valueChanged.connect(self.set_parameter)
         self.level_par_type.object().currentIndexChanged.connect(self.change_surface_par_type)
         self.button_set_to_uc_dim.clicked.connect(self.set_slice_dim_to_uc)
         self.draw_uc_control.stateChanged.connect(self.update_view)
@@ -716,15 +721,14 @@ class MainWindow(QWidget):
                    self.grains_mix, self.grains_kernelsize):
             sb.object().editingFinished.connect(self.update_view)
         self.button_render.clicked.connect(self.compute_projection)
-        self.button_save.clicked.connect(self.save_image_to_file)
+        self.button_save.clicked.connect(lambda: self.save_image_to_file())
+        self.button_save_both.clicked.connect(lambda: self.save_image_and_parameters())
         self.button_measure_vol.clicked.connect(self.measure_vol)
         self.button_measure_area.clicked.connect(self.measure_area)
         self.button_measure_percthres.clicked.connect(self.measure_percolation)
-        self.button_read_pars.clicked.connect(self.read_parameters)
-        self.button_write_pars.clicked.connect(self.write_parameters)
-        self.add_membrane_control.clicked.connect(lambda: self.add_membrane(1.0, 0.03))
-        self.rm_membrane_control.clicked.connect(self.rm_membrane)
-        self.membranes_control.cellChanged.connect(self.write_membranes)
+        self.button_read_pars.clicked.connect(lambda: self.read_parameters())
+        self.button_write_pars.clicked.connect(lambda: self.write_parameters())
+        self.layer_stack.changed.connect(self.change_layers)
         self.projection_changed.connect(self.update_view)
         self.parameter_changed.connect(self.update_gui_from_sp)
         self.geometry_changed.connect(self.update_geometry)
@@ -749,6 +753,50 @@ class MainWindow(QWidget):
         self.save_width_control.clicked.connect(self.save_width_distribution)
         self.save_mrct_control.clicked.connect(self.save_mrct)
         self.save_model_control.clicked.connect(self.save_model)
+
+    def set_up_menus(self) -> None:
+        """The macOS menu bar (a window menu bar on other systems), with the standard shortcuts."""
+        self.menu_bar = QMenuBar(None)  # parentless: the global menu bar on macOS
+
+        def act(menu, text, slot, shortcut=None, role=None, checkable=False):
+            a = QAction(text, self)
+            if shortcut is not None:
+                a.setShortcut(QKeySequence(shortcut))
+            if role is not None:
+                a.setMenuRole(role)
+            a.setCheckable(checkable)
+            a.triggered.connect(slot)
+            menu.addAction(a)
+            return a
+
+        std = QKeySequence.StandardKey
+        file = self.menu_bar.addMenu("File")
+        act(file, "Open Parameters…", lambda: self.read_parameters(), std.Open)
+        file.addSeparator()
+        act(file, "Save Image…", lambda: self.save_image_to_file(), std.Save)
+        act(file, "Save Image + Parameters…", lambda: self.save_image_and_parameters(), "Ctrl+Shift+S")
+        act(file, "Save Parameters…", lambda: self.write_parameters(), "Ctrl+Alt+S")
+        act(file, "Export 3D Model…", lambda: self.save_model(), "Ctrl+E")
+        file.addSeparator()
+        act(file, "Close Window", self.close, std.Close)
+        view = self.menu_bar.addMenu("Projection")
+        act(view, "Compute Projection", self.compute_projection, "Ctrl+R")
+        self.act_autoupdate = act(view, "Update Automatically", lambda on: self.autoupdate_control.setChecked(on),
+                                  checkable=True)
+        self.autoupdate_control.toggled.connect(self.act_autoupdate.setChecked)
+        self.act_draw_uc = act(view, "Draw Unit Cell", lambda on: self.draw_uc_control.setChecked(on), checkable=True)
+        self.draw_uc_control.toggled.connect(self.act_draw_uc.setChecked)
+        view.addSeparator()
+        act(view, "Set Slice to Unit Cell", self.set_slice_dim_to_uc)
+        help_ = self.menu_bar.addMenu("Help")
+        act(help_, "About SPIRE", self.show_about, role=QAction.MenuRole.AboutRole)
+        act(help_, "Licenses", lambda: self.controls.setCurrentWidget(self.license_widget))
+
+    def show_about(self) -> None:
+        if self.interactive:
+            QMessageBox.about(self, "About SPIRE", self.about_us.text())
+        else:
+            self.controls.setCurrentWidget(self.about_widget)
 
     # ---------------------------------------------------------------- model (sp_qt)
     def output_message(self, msg: str, type_: int = 1) -> None:
@@ -830,6 +878,15 @@ class MainWindow(QWidget):
     def change_channel_color(self, id_: int, val: int) -> None:
         self.p.channel_filled[id_ - 1] = int(val)
         self.updated_channel_fill.emit()
+        self.layer_stack.set_params(self.p.membranes, self.p.channel_filled)
+
+    def change_layers(self, membranes: list[float], filled: list[int]) -> None:
+        """From the layer stack: membranes and fills together. Only the cheap second half of the projection
+        runs again (the shell and its distances are cached)."""
+        self.p.membranes = list(membranes)
+        self.p.set_channel_fill(list(filled))
+        self.update_measurements_structure()
+        self.parameter_changed.emit()
 
     # ---------------------------------------------------------------- projection
     def engine(self) -> str:
@@ -839,11 +896,32 @@ class MainWindow(QWidget):
         self.mode_control.object().setEnabled(self.engine() == Engine.CONTINUOUS.value)
         self.request_compute_projection()
 
+    def estimated_memory(self) -> int:
+        g = self.geometry_
+        return BYTES_PER_VOXEL * g.n_points_x * g.n_points_y * g.n_points_z
+
+    def memory_ok(self) -> bool:
+        """Asks before a projection that would need more than half of the computer's memory."""
+        need, have = self.estimated_memory(), physical_memory()
+        if not have or need <= have // 2:
+            return True
+        msg = (f"This projection needs about {need / 2**30:.1f} GB of memory; the computer has "
+               f"{have / 2**30:.0f} GB. Compute it anyway?")
+        if not self.interactive:
+            self.output_message(msg.split(";")[0] + " – not computed")
+            return False
+        box = QMessageBox(QMessageBox.Icon.Warning, "Large projection", msg,
+                          QMessageBox.StandardButton.Cancel | QMessageBox.StandardButton.Ok, self)
+        box.setDefaultButton(QMessageBox.StandardButton.Cancel)
+        return box.exec() == QMessageBox.StandardButton.Ok
+
     def compute_projection(self) -> None:
+        if not self.memory_ok():
+            return
         snap = self.p.copy()
         snap.validate_uc_scaling()
         self.w_proj.submit(_project_job, snap, self.engine(), self.gs, self.mode_control.object().currentText(),
-                           self.compare_control.isChecked(), on_done=self._projection_done,
+                           self.compare_control.isChecked(), self.shell_cache, on_done=self._projection_done,
                            on_error=self._job_failed)
 
     def _projection_done(self, res) -> None:
@@ -938,7 +1016,7 @@ class MainWindow(QWidget):
         self.miller_l_control.object().setValue(p.l)
         del blockers
         self.update_stats()
-        self.orientation_visualisation.load(QByteArray(slice_visualization(p, self.gs).encode()))
+        self.orientation_visualisation.load(QByteArray(section_visualization(p, self.gs).encode()))
 
     def update_stats(self) -> None:
         g = self.geometry_
@@ -966,14 +1044,11 @@ class MainWindow(QWidget):
         else:
             text, display = "Measurement:\n\n", self.status_bar_status_m
             self.sp_stat_state = state
-        if state == 0:
-            text += "Ready"
-            style = "QLabel { background-color : green; color : black; }"
-        else:
-            text += "Busy"
-            style = "QLabel { background-color : red; color : black; }"
-        display.setStyleSheet(style)
-        display.setText(text)
+        dot, word = ("#34c759", "Ready") if state == 0 else ("#ff9f0a", "Busy")  # macOS system green / orange
+        display.setTextFormat(Qt.TextFormat.PlainText)
+        display.setText(text + word)
+        display.setToolTip(text.strip() + " " + word.lower())
+        display.setStyleSheet(f"QLabel {{ border-left: 4px solid {dot}; padding-left: 6px; }}")
 
     def set_parameter(self) -> None:
         s = self.sender()
@@ -1015,91 +1090,8 @@ class MainWindow(QWidget):
         self.update_batch_parameters_gui()
 
     # ---------------------------------------------------------------- membranes, fills
-    def _to_double(self, text: str) -> float | None:
-        v, ok = self.qloc.toDouble(text)
-        if ok:
-            return v
-        try:
-            return float(text)
-        except ValueError:
-            return 0.0  # QString::toDouble gives 0 for text that is not a number
-
-    def write_membranes(self, row: int = 0, col: int = 0) -> None:
-        t = self.membranes_control
-        new: list[float] = []
-        for rr in range(t.rowCount()):
-            d_item, w_item = t.item(rr, 0), t.item(rr, 1)
-            dist = self._to_double(d_item.text() if d_item else "") or 0.0
-            width = self._to_double(w_item.text() if w_item else "") or 0.0
-            if rr == 0 and (dist != 0 or width < 0.02):
-                dist, width = 0.0, 0.02
-                self.output_message("Innermost membrane must be at d=0 and a minimum width of 0.02")
-            new += [dist, width]
-        self.change_membranes(new)
-
     def read_membranes(self) -> None:
-        t = self.membranes_control
-        with QSignalBlocker(t):
-            mem = self.p.membranes
-            for ii in range(0, len(mem), 2):
-                r = ii // 2
-                if r >= t.rowCount():
-                    t.insertRow(r)
-                    t.setItem(r, 0, QTableWidgetItem())
-                    t.setItem(r, 1, QTableWidgetItem())
-                t.setItem(r, 0, QTableWidgetItem(self.qloc.toString(float(mem[ii]))))
-                t.setItem(r, 1, QTableWidgetItem(self.qloc.toString(float(mem[ii + 1]))))
-            while t.rowCount() > len(mem) // 2:  # rows of a parameter file with fewer membranes
-                t.removeRow(t.rowCount() - 1)
-        self.update_fill_channels()
-
-    def add_membrane(self, first: float, second: float) -> None:
-        t = self.membranes_control
-        with QSignalBlocker(t):
-            r = t.rowCount()
-            t.insertRow(r)
-            t.setItem(r, 0, QTableWidgetItem(self.qloc.toString(float(first))))
-            t.setItem(r, 1, QTableWidgetItem(self.qloc.toString(float(second))))
-        self.write_membranes(0, 0)
-        self.update_measurements_structure()
-        self.update_fill_channels()
-
-    def rm_membrane(self) -> None:
-        ind = self.membranes_control.currentRow()
-        if ind > 0:
-            self.membranes_control.removeRow(ind)
-            self.write_membranes(0, 0)
-            self.update_measurements_structure()
-            self.update_fill_channels()
-        else:
-            self.output_message("Innermost membrane can't be removed")
-
-    def update_fill_channels(self) -> None:
-        for c in self.fill_channels:
-            c.deleteLater()
-        self.fill_channels = []
-        content = QWidget(self.parameters_widget)
-        lay = QVBoxLayout(content)
-        ch, mem = 1, 1
-        for ii, flag in enumerate(self.p.channel_filled):
-            if ii % 2 == 0:
-                lab, ch = f"Channel {ch}", ch + 1
-            else:
-                lab, mem = f"Membrane {mem}", mem + 1
-            box = QCheckBox(lab, content)
-            if flag == 1:
-                box.setCheckState(Qt.CheckState.Checked)
-            box.stateChanged.connect(self.check_channel_color)
-            lay.addWidget(box)
-            self.fill_channels.append(box)
-        lay.setSizeConstraint(QVBoxLayout.SizeConstraint.SetMinimumSize)
-        self.fill_channels_control_content = content
-        self.fill_channels_control_container.setWidget(content)
-
-    def check_channel_color(self) -> None:
-        for ii, box in enumerate(self.fill_channels):
-            if self.p.channel_filled[ii] != int(box.isChecked()):
-                self.change_channel_color(ii + 1, int(box.isChecked()))
+        self.layer_stack.set_params(self.p.membranes, self.p.channel_filled)
 
     # ---------------------------------------------------------------- measurements
     def update_measurements_structure(self) -> None:
@@ -1190,15 +1182,47 @@ class MainWindow(QWidget):
         self._measurement_buttons(True)
 
     # ---------------------------------------------------------------- files
-    def _ask_save(self, title: str, flt: str = "*") -> str:
+    def _start_dir(self, name: str = "") -> str:
+        last = str(self.settings.value("last_dir", "", str) or "")
+        base = last if last and Path(last).is_dir() else QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.DocumentsLocation)
+        return str(Path(base) / name) if name else base
+
+    def _remember(self, filename: str) -> None:
+        if filename:
+            self.settings.setValue("last_dir", str(Path(filename).parent))
+
+    def _ask_save(self, title: str, flt: str = "", name: str = "") -> str:
+        """The native save panel (confirms overwriting); remembers the folder."""
         if not self.interactive:
             return ""
-        fn, _ = QFileDialog.getSaveFileName(self, title, "./", flt, "", QFileDialog.Option.DontUseNativeDialog)
+        fn, _ = QFileDialog.getSaveFileName(self, title, self._start_dir(name), flt)
+        self._remember(fn)
         return fn
+
+    def _ask_open(self, title: str, flt: str = "") -> str:
+        if not self.interactive:
+            return ""
+        fn, _ = QFileDialog.getOpenFileName(self, title, self._start_dir(), flt)
+        self._remember(fn)
+        return fn
+
+    def save_image_and_parameters(self, filename: str | None = None) -> list[str]:
+        """Writes NAME.png (as Save Image) and NAME.txt (the parameter file) from one save panel."""
+        if filename is None:
+            filename = self._ask_save("Save Image and Parameters", "PNG image (*.png)", "projection.png")
+            if not filename:
+                return []
+        stem = str(Path(filename).with_suffix("")) if filename.lower().endswith(".png") else filename
+        png, txt = stem + ".png", stem + ".txt"
+        self.save_image_to_file(png)
+        self.write_parameters(txt)
+        self.output_message(f"Saved {Path(png).name} and {Path(txt).name}")
+        return [png, txt]
 
     def save_image_to_file(self, filename: str | None = None) -> None:
         if filename is None:
-            filename = self._ask_save("Select File", "*.png")
+            filename = self._ask_save("Save Image", "PNG image (*.png)", "projection.png")
             if not filename:
                 return
         if not filename.lower().endswith(".png"):
@@ -1222,7 +1246,8 @@ class MainWindow(QWidget):
     def write_parameters(self, filename: str | None = None) -> None:
         from ..core.paramfile import write_parameters
 
-        filename = filename or self._ask_save("Select File")
+        filename = filename or self._ask_save("Save Parameters", "SPIRE parameters (*.txt);;All files (*)",
+                                              "parameters.txt")
         if filename:
             write_parameters(self.p, filename)
 
@@ -1232,8 +1257,7 @@ class MainWindow(QWidget):
         if filename is None:
             if not self.interactive:
                 return
-            filename, _ = QFileDialog.getOpenFileName(self, "Select File", "./", "*", "",
-                                                      QFileDialog.Option.DontUseNativeDialog)
+            filename = self._ask_open("Open Parameters", "SPIRE parameters (*.txt);;All files (*)")
         if not filename:
             return
         try:
@@ -1241,13 +1265,14 @@ class MainWindow(QWidget):
         except (OSError, ValueError) as e:
             self.output_message(f"Could not read {filename}: {e}")
             return
+        self.shell_cache.clear()
         self.geometry_changed.emit()
         self.parameter_changed.emit()
         self.updated_membranes.emit()
         self.update_measurements_structure()
 
     def choose_export_prefix(self) -> None:
-        self.path_prefix_control.object().setText(self._ask_save("Select Prefix"))
+        self.path_prefix_control.object().setText(self._ask_save("Choose Location and Prefix", "", "structure"))
 
     def get_prefix(self) -> str:
         return self.path_prefix_control.object().text() or "structure"
@@ -1275,7 +1300,7 @@ class MainWindow(QWidget):
         self._export(_export_job, "mrct", self.get_prefix(), done="Saved max-radius-covering transform!")
 
     def save_model(self, filename: str | None = None) -> None:
-        filename = filename or self._ask_save("Save 3D model", "Meshes (*.stl *.obj *.ply *.glb *.off)")
+        filename = filename or self._ask_save("Save 3D Model", "Meshes (*.stl *.obj *.ply *.glb *.off)", "model.stl")
         if not filename:
             return
         if Path(filename).suffix == "":
@@ -1287,7 +1312,7 @@ class MainWindow(QWidget):
 
     # ---------------------------------------------------------------- batch
     def set_batch_output(self) -> None:
-        self.batch_output_name.object().setText(self._ask_save("Select File"))
+        self.batch_output_name.object().setText(self._ask_save("Batch Output Folder and Prefix", "", "projection"))
 
     @staticmethod
     def check_batch_string_consistency(inp: str) -> bool:

@@ -138,20 +138,75 @@ def project_grid(grid: np.ndarray, g: Geometry) -> np.ndarray:
     return (grid.reshape(g.shape) == 1).sum(axis=2).astype(np.float32)
 
 
+class ShellCache:
+    """Keeps the membrane shell, channel signs and first distance map of the last projection.
+
+    They depend on the surface, geometry and resolution only, so changing just the membranes or the
+    filled channels reuses them and skips the level-set evaluation and the distance transform.
+    """
+
+    def __init__(self) -> None:
+        self.key: tuple | None = None
+        self.value: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None
+
+    @staticmethod
+    def make_key(p: Params, min_width: float, backend: str) -> tuple:
+        q = p.copy()
+        q.membranes, q.channel_filled = [], []
+        return (repr(q), min_width, backend)
+
+    def clear(self) -> None:
+        self.key = self.value = None
+
+
+def compose(grid: np.ndarray, sign: np.ndarray, dmap: np.ndarray, p: Params, g: Geometry,
+            backend: str = "auto") -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Channels, membranes, colouring and the projection: ``(grid, channel, projection)``.
+
+    The Rust kernel does all four in one pass without grid-sized f64 temporaries; the NumPy path is
+    the step-by-step reference. Both give identical results.
+    """
+    k = _native.kernels() if _backend(backend) == "rust" else None
+    if k is not None and hasattr(k, "compose"):
+        dims = [g.n_points_x, g.n_points_y, g.n_points_z]
+        out_grid, channel, proj = k.compose(
+            np.ascontiguousarray(grid, dtype=np.int16), np.ascontiguousarray(sign, dtype=np.int16),
+            np.ascontiguousarray(dmap, dtype=np.float32), [float(v) for v in p.membranes],
+            [int(v) for v in p.channel_filled], dims)
+        return out_grid, channel, proj.reshape(g.n_points_y, g.n_points_x)
+    channel = assign_channels(sign, dmap, p.membranes)
+    marked = mark_membranes(grid, channel, dmap, p.membranes)
+    coloured = apply_channel_colors(marked, channel, p.channel_filled)
+    return coloured, channel, project_grid(coloured, g)
+
+
 def compute_projection(
     p: Params,
     gs: GlobalSettings | None = None,
     backend: str = "auto",
     geometry: Geometry | None = None,
+    with_dist2: bool = False,
+    cache: ShellCache | None = None,
 ) -> ProjectionResult:
-    """``update_geometry`` + ``compute_projection``. ``dist2`` is EDT #2 (before the colouring)."""
+    """``update_geometry`` + ``compute_projection``.
+
+    ``dist2`` (EDT #2 of the membrane grid, before the colouring) is not needed for the image; SPIRE
+    computes it anyway. It is filled only with ``with_dist2=True``. ``cache`` reuses the shell and the
+    first distance map when only the membranes or the filled channels changed.
+    """
     gs = gs or GlobalSettings()
     g = geometry or derive(p)
-    grid, sign = _classify(p, g, gs.level_min_width, backend)
-    dmap = edt(grid, g, False, backend)
-    channel = assign_channels(sign, dmap, p.membranes)
-    grid = mark_membranes(grid, channel, dmap, p.membranes)
-    dist2 = edt(grid, g, False, backend)
-    grid = apply_channel_colors(grid, channel, p.channel_filled)
-    projection = project_grid(grid, g)
-    return ProjectionResult(p.copy(), g, projection, grid, channel, dist2)
+    key = ShellCache.make_key(p, gs.level_min_width, _backend(backend)) if cache is not None else None
+    if cache is not None and cache.key == key and cache.value is not None:
+        grid0, sign, dmap = cache.value
+    else:
+        grid0, sign = _classify(p, g, gs.level_min_width, backend)
+        dmap = edt(grid0, g, False, backend)
+        if cache is not None:
+            cache.key, cache.value = key, (grid0, sign, dmap)
+    dist2 = None
+    if with_dist2:
+        channel = assign_channels(sign, dmap, p.membranes)
+        dist2 = edt(mark_membranes(grid0, channel, dmap, p.membranes), g, False, backend)
+    grid, channel, projection = compose(grid0, sign, dmap, p, g, backend)
+    return ProjectionResult(p.copy(), g, projection.astype(np.float32, copy=False), grid, channel, dist2)
