@@ -549,13 +549,13 @@ Parameter matrix (about 400 cases, ~200 MB, stored with Git LFS or regenerated i
 
 | # | Milestone | Content | Est. |
 |---|---|---|---|
-| M0 | Scaffolding | Package layout, `pyproject` (maturin backend, `python-source = "python"`), Rust crate skeleton, CI (lint, mypy, pytest, wheels), reference Docker image, golden harness, first dumps | 3–4 d |
-| M1 | Shared core | linalg, lattice (`kernel_long` + exhaustive IML test), orientation/frame, level sets + generated Fourier tables + libm parity strategy, lookup tables, image output, param files, config | 5–6 d |
-| M2 | Exact engine: projection | voxel positions (Rust), FH EDT (Rust, bit-faithful), channel assignment, membranes, colouring, projection → **T1 projections for the whole matrix** | 5–7 d |
-| M3 | Exact engine: measurements | volumes, voxel areas, merge_adjacent_channels, percolation (Rust), max pore radius, EDT periodic, mrct, surface points, exports; CGAL area option | 6–8 d |
-| M4 | Thinning / networks | Rust homotopic thinning + Python reference, libstdc++ ordering emulation (done: T1) | 3–5 d |
-| M5 | Continuous engine | move `_spire.py` in, 7 surfaces + gradients, non-cubic frame, SPIRE pixel grid, projection modes (count / supersample / ray), channel labels, continuous measurements, mesh export | 6–8 d |
-| M6 | Batch + CLIs + post-processing | batch lib, compat CLI, new CLI, tables generator, imaging with C++ semantics | 4–5 d |
+| M0 ✅ | Scaffolding | Package layout, `pyproject` (maturin backend, `python-source = "python"`), Rust crate skeleton, CI (lint, mypy, pytest, wheels), reference Docker image, golden harness, first dumps | 3–4 d |
+| M1 ✅ | Shared core | linalg, lattice (`kernel_long` + exhaustive IML test), orientation/frame, level sets + generated Fourier tables + libm parity strategy, lookup tables, image output, param files, config | 5–6 d |
+| M2 ✅ | Exact engine: projection | voxel positions (Rust), FH EDT (Rust, bit-faithful), channel assignment, membranes, colouring, projection → **T1 projections for the whole matrix** | 5–7 d |
+| M3 ✅ | Exact engine: measurements | volumes, voxel areas, merge_adjacent_channels, percolation (Rust), max pore radius, EDT periodic, mrct, surface points, exports; CGAL area option | 6–8 d |
+| M4 ✅ | Thinning / networks | Rust homotopic thinning + Python reference, libstdc++ ordering emulation (done: T1) | 3–5 d |
+| M5 ✅ | Continuous engine | move `_spire.py` in, 7 surfaces + gradients, non-cubic frame, SPIRE pixel grid, projection modes (count / supersample / ray), channel labels, continuous measurements, mesh export | 6–8 d |
+| M6 ✅ | Batch + CLIs + post-processing | batch lib, compat CLI, new CLI, tables generator, imaging with C++ semantics | 4–5 d |
 | M7 | GUI | PySide6 rebuild of all tabs, worker model, legend rendering, orientation SVG, engine switch, mesh export UI, diff view | 8–10 d |
 | M8 | Hardening and release | docs (user guide, engine differences, API), benchmarks, packaging (wheels + PyInstaller app bundles for Win/macOS/Linux, replacing the old precompiled Windows binaries), migration notes | 3–4 d |
 
@@ -574,7 +574,7 @@ measurements and the GUI. M5 can run in parallel with M3/M4.
 | Voxel positions | `set_up_points` | `engines.exact` + Rust | T1 | ✅ M2 |
 | Grid / channel / membranes | `set_grid` | `engines.exact` | T1 | ✅ M2 |
 | Channel fill colouring | `compute_projection`, `set_channel_color` | `engines.exact` | T1 | ✅ M2 |
-| Projection | `project_grid` | both engines | T1 / C | ◐ exact ✅ M2; continuous ☐ |
+| Projection | `project_grid` | both engines | T1 / C | ✅ exact M2; continuous M5 (count / supersample / ray) |
 | LIN/LOG/invert 8-bit image, PNG, PGM | `get_image`, `write_png`, `img_out` | `core.image` | T1 | ✅ M1 |
 | Parameter file write/read | `write/read_parameters` | `core.paramfile` | T1 | ✅ M1 |
 | Config file | `global_settings.hpp` | `config` | T1 | ✅ M1 (unit tests) |
@@ -582,21 +582,21 @@ measurements and the GUI. M5 can run in parallel with M3/M4.
 | Set slice to UC / primitive UC | `set_slice_to_uc(0.1)`, `set_slice_to_primitive_uc` | `core.lattice` | T1 | ✅ M1 |
 | Merge adjacent channels | `merge_adjacent_channels` | `measure` | T1 | ✅ M3 |
 | Volumes | `compute_volume` | `measure` | T1 | ✅ M3 |
-| Areas: voxel faces / CGAL / mesh | `compute_surface_area` | `measure` | T1 / T2 / C | ◐ M3: voxel faces ✅; CGAL, mesh ☐ |
+| Areas: voxel faces / CGAL / mesh | `compute_surface_area` | `measure` | T1 / T2 / C | ◐ voxel faces ✅ M3; mesh ✅ M5 (continuous); CGAL ☐ |
 | Percolation threshold (periodic / not), max pore radius | `compute_percolation_threshold` | `measure` (scipy.ndimage labelling; a Rust kernel is not needed: 0.4 s at 76³) | T1 | ✅ M3 (scipy labelling + exact binary search; undefined case per §4.2) |
 | Topological network, min channel diameter, width distribution | `compute_channel_network` … | Rust + `measure` | T2 | ✅ M4 (T1, incl. point order) |
 | Max-radius-covering transform | `distance_transform::compute_max_radius_covering` | Rust | T1 | ✅ M4 (golden) |
 | Exports: grid, surface points, network, mrct | `print_*` | `cli export`, GUI Export | T1 | ✅ M4 (byte-identical text) |
-| Post-processing: blur, noise, grains, mix, invert | `img_manip.cpp` | `imaging` | T1 (seeded) / T3 | ☐ |
-| Batch: lists, ranges, odometer, hkl de-dup, summary | `batch_lib.cpp`, `qt_gui.hpp` | `batch` | T1 | ☐ |
-| Batch tool CLI incl. random mode, skip, faulty log, post-processing mode | `batch_tool.cpp` | `cli.batch_compat` | T1 | ☐ |
-| Lookup-table generator | `get_channel_proportions.cpp` | `cli.tables` | T1 | ☐ |
+| Post-processing: blur, noise, grains, mix, invert | `img_manip.cpp` | `imaging` | T1 (seeded) / T3 | ✅ M6 (byte-identical to the C++ with the same seed: `random.npz` probe) |
+| Batch: lists, ranges, odometer, hkl de-dup, summary | `batch_lib.cpp`, `qt_gui.hpp` | `batch` | T1 | ✅ M6 (GUI legend rendering: M7; descending ranges count down instead of looping forever) |
+| Batch tool CLI incl. random mode, skip, faulty log, post-processing mode | `batch_tool.cpp` | `cli.batch_compat` | T1 | ✅ M6 (images, summaries, faulty logs identical to the C++ tool: `batch/batch.json`; `spire batch` adds `--jobs`) |
+| Lookup-table generator | `get_channel_proportions.cpp` | `tablegen`, `spire tables` | T1 | ✅ M6 (`vols_Lonsdaleite.dat` byte-identical; any type) |
 | Orientation SVG sketch | `slice_orientation_visualisation.cpp`, `drawme`, `svglib` | `gui.orientation_svg` | T1 (string) | ☐ |
 | Unit-cell overlay | `draw_unitcell` | `gui` | T3 | ☐ |
 | Parameter legend in PNG margin | `save_png_legend` | `gui.legend` | T2 | ☐ |
 | GUI tabs, widgets, tooltips, status bar | `qt_gui.cpp` | `gui` | T3 | ☐ |
 | Background computation, busy indicators, autoupdate | `qt_gui.cpp` threads | `gui.workers` | T3 | ☐ |
-| **New:** engine switch, continuous projection modes, 3D mesh export, diff view, seeded post-processing, library API | — | — | — | ☐ |
+| **New:** engine switch, continuous projection modes, 3D mesh export, diff view, seeded post-processing, library API | — | — | — | ◐ M5/M6: engine switch, continuous modes, mesh export, library API, seeded post-processing, `spire` CLI, parallel batches; diff view pending (M7) |
 
 ---
 

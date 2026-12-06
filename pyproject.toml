@@ -18,6 +18,7 @@ dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.5", "mypy>=1.8", "pytest-benchmark
 
 [project.scripts]
 spire = "spire.cli.main:main"
+spire-batch-compat = "spire.cli.batch_compat:main"
 
 [tool.maturin]
 python-source = "python"

@@ -37,3 +37,15 @@ if(GOLDEN_USE_CGAL)
   target_compile_definitions(spire_golden PRIVATE USE_CGAL)
   target_link_libraries(spire_golden PRIVATE CGAL::CGAL)
 endif()
+
+# The unchanged C++ batch tool, for the batch parity test (tests/parity/test_batch.py, optional).
+add_executable(spire_batch_tool ${SPIRE_SRC}/batch_tool.cpp ${SRC_BASE} ${SRC_IML})
+target_include_directories(spire_batch_tool PRIVATE ${SPIRE_SRC} ${IML_DIR})
+target_compile_definitions(spire_batch_tool PRIVATE HAVE_PNG)
+target_link_libraries(spire_batch_tool PRIVATE BLAS::BLAS ${GMP_LIB} PNG::PNG)
+
+# The unchanged table generator (writes vols_Lonsdaleite.dat), to check spire.tablegen by hand.
+add_executable(spire_channel_proportions ${SPIRE_SRC}/get_channel_proportions.cpp ${SRC_BASE} ${SRC_IML})
+target_include_directories(spire_channel_proportions PRIVATE ${SPIRE_SRC} ${IML_DIR})
+target_compile_definitions(spire_channel_proportions PRIVATE HAVE_PNG)
+target_link_libraries(spire_channel_proportions PRIVATE BLAS::BLAS ${GMP_LIB} PNG::PNG)
