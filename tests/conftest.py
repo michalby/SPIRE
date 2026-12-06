@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 GOLDEN = Path(__file__).parent / "parity" / "golden"
+# keep the app's preferences (last folder, floating window) out of the user's own settings
+os.environ.setdefault("SPIRE_SETTINGS_FILE", str(Path(tempfile.mkdtemp(prefix="spire-test-")) / "settings.ini"))
 
 
 def golden_index() -> list[dict]:

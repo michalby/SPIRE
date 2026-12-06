@@ -78,6 +78,16 @@ Controls that SPIRE does not have:
   cross-section strip drawn to scale. **+** adds a membrane on either side, or a pair at ±d; **−** removes
   the selected one (the main membrane at d = 0 stays). Overlapping membranes are flagged.
 - **Save Image + Parameters:** one save panel writes `NAME.png` and `NAME.txt`.
+- **Float in Own Window** (⇧⌘F, under the image): moves the projection into a frameless window that stays on
+  top of other apps, for example over a micrograph. Drag it to move, drag its edges to resize (the aspect
+  ratio is kept unless you turn it off), use the arrow keys to nudge it by 1 px (⇧: 10 px). Hovering shows
+  the blend mode, the opacity (0–100 %) and the size on screen in points and pixels, with screen pixels per
+  image pixel. Right-click for preset opacities, Actual Size, an exact width, smooth scaling and click-through
+  (clicks go to the app below; turn it off in the Window menu, ⇧⌘T). It updates with Compute Projection and
+  Autoupdate; closing it (or Esc) puts the image back. Blend modes: **Normal** (opacity), **Multiply**
+  (darkens what is behind by the projection: exactly `I·B` at 100 %) and **Screen** (lightens: exactly
+  `1−(1−I)(1−B)`). These are the modes a window's transparency can give exactly; others such as Overlay or
+  Difference would need to capture the screen behind the window.
 - **Orientation sketch:** shows the polygon where the slice plane, at its position, really cuts the unit
   cell (SPIRE draws a square turned to the slice orientation).
 - **Resolution:** up to 10000 points in x and z (SPIRE: 600 and 250). Before a projection that would need

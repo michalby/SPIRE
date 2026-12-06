@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
-from PySide6.QtCore import QByteArray, QLocale, QSettings, QSignalBlocker, QStandardPaths, Qt, Signal
+from PySide6.QtCore import QByteArray, QLocale, QSignalBlocker, QStandardPaths, Qt, Signal
 from PySide6.QtGui import QAction, QIcon, QKeySequence, QPixmap
 from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtWidgets import (
@@ -69,8 +69,11 @@ from ..params import (
     derive,
 )
 from . import tooltips as T
+from .floating import MODES as BLEND_MODES
+from .floating import FloatingProjection
 from .layers import LayerStack
 from .orientation_svg import section_visualization
+from .prefs import settings
 from .render import draw_unitcell, save_png_legend, to_qimage
 from .workers import Cancel, Progress, SerialWorker
 
@@ -235,7 +238,8 @@ class MainWindow(QWidget):
         from ..engines.exact.pipeline import ShellCache
 
         self.shell_cache = ShellCache()
-        self.settings = QSettings("SPIRE", "SPIRE")
+        self.floating: FloatingProjection | None = None
+        self.settings = settings()
         self.batch_values: list[Labeled] = []
         self.batch_cancel: Cancel | None = None
         self.batch_callback: GuiCallback | None = None
@@ -344,6 +348,13 @@ class MainWindow(QWidget):
         self.draw_area.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignHCenter)
         self.draw_area.setMinimumSize(500, 500)
         self.draw_area.setSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.MinimumExpanding)
+        self.draw_area.setWordWrap(True)
+        self.button_float = QPushButton("Float in Own Window", self)
+        self.button_float.setToolTip("Shows the projection in a separate window that you can place over other "
+                                     "apps, resize, make see-through or blend (Multiply, Screen). It keeps "
+                                     "updating with Compute Projection and Autoupdate.")
+        self.float_info = QLabel(self)
+        self.float_info.setAttribute(Qt.WidgetAttribute.WA_MacSmallSize)
         self.orientation_visualisation = QSvgWidget(self.parameters_widget)
         self.orientation_visualisation.setSizePolicy(QSizePolicy.Policy.MinimumExpanding,
                                                      QSizePolicy.Policy.MinimumExpanding)
@@ -487,6 +498,10 @@ class MainWindow(QWidget):
         main_layout = QHBoxLayout(self)
         draw_and_status = QVBoxLayout()
         draw_and_status.addWidget(self.draw_area)
+        float_row = QHBoxLayout()
+        float_row.addWidget(self.button_float)
+        float_row.addWidget(self.float_info, 1)
+        draw_and_status.addLayout(float_row)
         draw_and_status.addWidget(self.status_bar)
         main_layout.addWidget(self.controls)
         main_layout.addLayout(draw_and_status)
@@ -729,6 +744,7 @@ class MainWindow(QWidget):
         self.button_read_pars.clicked.connect(lambda: self.read_parameters())
         self.button_write_pars.clicked.connect(lambda: self.write_parameters())
         self.layer_stack.changed.connect(self.change_layers)
+        self.button_float.clicked.connect(self.toggle_floating)
         self.projection_changed.connect(self.update_view)
         self.parameter_changed.connect(self.update_gui_from_sp)
         self.geometry_changed.connect(self.update_geometry)
@@ -788,6 +804,15 @@ class MainWindow(QWidget):
         self.draw_uc_control.toggled.connect(self.act_draw_uc.setChecked)
         view.addSeparator()
         act(view, "Set Slice to Unit Cell", self.set_slice_dim_to_uc)
+        window = self.menu_bar.addMenu("Window")
+        self.act_float = act(window, "Float Projection in Own Window", lambda _on: self.toggle_floating(),
+                             "Ctrl+Shift+F", checkable=True)
+        blend = window.addMenu("Projection Blend Mode")
+        self.act_blend = {m: act(blend, m, lambda _on, m=m: self.set_float_mode(m), checkable=True)
+                          for m in BLEND_MODES}
+        self.act_click_through = act(window, "Click Through Projection Window", self.set_float_click_through,
+                                     "Ctrl+Shift+T", checkable=True)
+        self._sync_float_actions()
         help_ = self.menu_bar.addMenu("Help")
         act(help_, "About SPIRE", self.show_about, role=QAction.MenuRole.AboutRole)
         act(help_, "Licenses", lambda: self.controls.setCurrentWidget(self.license_widget))
@@ -980,8 +1005,68 @@ class MainWindow(QWidget):
         self._show_pixmap()
 
     def _show_pixmap(self) -> None:
+        if self.floating is not None:
+            self.floating.set_pixmap(self.img_pix)
+            return
         w, h = self.draw_area.width(), self.draw_area.height()
         self.draw_area.setPixmap(self.img_pix.scaled(w, h, Qt.AspectRatioMode.KeepAspectRatio))
+
+    # ---------------------------------------------------------------- floating projection window
+    def toggle_floating(self) -> None:
+        if self.floating is None:
+            self.float_projection()
+        else:
+            self.floating.close()  # its closed signal brings the image back
+
+    def float_projection(self) -> FloatingProjection:
+        """Moves the projection into its own frameless window (see :mod:`spire.gui.floating`)."""
+        if self.floating is None:
+            f = FloatingProjection(self)
+            f.closed.connect(self.return_projection)
+            f.geometry_text_changed.connect(self.float_info.setText)
+            f.set_pixmap(self.img_pix)
+            f.place_initially(self.img_pix.size(), self.frameGeometry())
+            self.floating = f
+            self.draw_area.clear()
+            self.draw_area.setText("The projection is in its own window.\n\nDrag it to move, drag its edges to "
+                                   "resize, hover it for blending and opacity, right-click for more.")
+            self.button_float.setText("Return to This Window")
+            self._sync_float_actions()
+            f.show()
+            f.raise_()
+        return self.floating
+
+    def return_projection(self) -> None:
+        f, self.floating = self.floating, None
+        if f is not None:
+            f.hide()
+            f.deleteLater()
+        self.button_float.setText("Float in Own Window")
+        self.float_info.setText("")
+        self.draw_area.setText("")
+        self._sync_float_actions()
+        self._show_pixmap()
+
+    def set_float_mode(self, mode: str) -> None:
+        self.float_projection().set_mode(mode)
+        self._sync_float_actions()
+
+    def set_float_click_through(self, on: bool) -> None:
+        if self.floating is not None:
+            self.floating.set_click_through(on)
+        self._sync_float_actions()
+
+    def _sync_float_actions(self) -> None:
+        if not hasattr(self, "act_float"):
+            return
+        f = self.floating
+        for a, on in ((self.act_float, f is not None), (self.act_click_through, bool(f and f.click_through()))):
+            with QSignalBlocker(a):
+                a.setChecked(on)
+        self.act_click_through.setEnabled(f is not None)
+        for mode, a in self.act_blend.items():
+            with QSignalBlocker(a):
+                a.setChecked(f is not None and f.mode == mode)
 
     def resizeEvent(self, event) -> None:  # noqa: N802 - Qt API
         super().resizeEvent(event)
@@ -1408,6 +1493,10 @@ class MainWindow(QWidget):
 
     # ---------------------------------------------------------------- close
     def shutdown(self) -> None:
+        if self.floating is not None:
+            self.floating.closed.disconnect(self.return_projection)
+            self.floating.close()
+            self.floating = None
         if self.batch_callback is not None:
             self.batch_callback.keep_going = False
         for w in (self.w_proj, self.w_meas, self.w_batch, self.w_export):
