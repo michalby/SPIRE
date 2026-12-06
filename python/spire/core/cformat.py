@@ -8,13 +8,13 @@ _FLOAT = re.compile(r"\s*([+-]?(?:\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d
 _INT = re.compile(r"\s*([+-]?\d+)")
 
 
-def ostream_double(x: float) -> str:
-    """``std::ostream << double`` with default flags (``%g``, precision 6)."""
+def ostream_double(x: float, precision: int = 6) -> str:
+    """``std::ostream << double`` with default flags (``%g``; ``setprecision`` = ``precision``)."""
     if math.isnan(x):
         return "-nan" if math.copysign(1.0, x) < 0 else "nan"
     if math.isinf(x):
         return "-inf" if x < 0 else "inf"
-    return format(x, ".6g")
+    return format(x, f".{max(precision, 1)}g")
 
 
 def stod(s: str) -> float:

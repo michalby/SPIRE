@@ -1,0 +1,1402 @@
+[
+{
+"type": 0,
+"hkl": [
+0,
+0,
+1
+],
+"base": [
+-1.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,32.3896 52.4418,26.5407 69.5428,42.6104 22.5582,48.4593 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"14.0077\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 0,
+"hkl": [
+1,
+0,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+0.0,
+-1.0,
+0.0,
+1.0,
+0.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"46.0505,69.0272 46.0505,22.0426 28.9495,5.97282 28.9495,52.9574 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"60.9923\" y2=\"34.5755\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 0,
+"hkl": [
+0,
+1,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"14.0077,63.9168 14.0077,16.9322 60.9923,11.0832 60.9923,58.0678 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0505\" y2=\"45.5349\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 0,
+"hkl": [
+1,
+1,
+1
+],
+"base": [
+1.0,
+0.0,
+-1.0,
+1.0,
+-1.0,
+0.0,
+1.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"51.5023,69.3887 18.2792,40.3014 23.4977,5.61129 56.7208,34.6986 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"55.9999\" y2=\"26.8872\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"45.8058\" y2=\"44.7718\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"42.7827\" y2=\"33.6253\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 0,
+"hkl": [
+1,
+2,
+3
+],
+"base": [
+3.0,
+0.0,
+-1.0,
+2.0,
+-1.0,
+0.0,
+1.0,
+2.0,
+3.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"63.0423,61.3523 18.4688,52.0433 11.9577,13.6477 56.5312,22.9567 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.349\" y2=\"22.1775\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.6434\" y2=\"39.8273\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0941\" y2=\"34.3955\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 0,
+"hkl": [
+-2,
+1,
+0
+],
+"base": [
+-1.0,
+-2.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+-2.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"19.3461,8.12894 55.6539,19.8865 55.6539,66.8711 19.3461,55.1135 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"20.3117\" y2=\"43.709\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"28.4231\" y2=\"34.5606\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 0,
+"hkl": [
+3,
+-1,
+2
+],
+"base": [
+-1.0,
+-3.0,
+0.0,
+1.0,
+1.0,
+-1.0,
+3.0,
+-1.0,
+2.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4268,47.8157 63.5081,61.2113 42.5732,27.1843 11.4919,13.7887 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"54.0505\" y2=\"20.4506\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"29.7297\" y2=\"34.1511\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.75\" y2=\"45.7569\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 0,
+"hkl": [
+0,
+1,
+1
+],
+"base": [
+0.0,
+1.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"20.0538,62.7175 7.96156,18.1314 54.9462,12.2825 67.0384,56.8686 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"43.5461\" y2=\"26.5699\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"40.5231\" y2=\"48.6465\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 1,
+"hkl": [
+0,
+0,
+1
+],
+"base": [
+-1.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,32.3896 52.4418,26.5407 69.5428,42.6104 22.5582,48.4593 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"14.0077\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 1,
+"hkl": [
+1,
+0,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+0.0,
+-1.0,
+0.0,
+1.0,
+0.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"46.0505,69.0272 46.0505,22.0426 28.9495,5.97282 28.9495,52.9574 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"60.9923\" y2=\"34.5755\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 1,
+"hkl": [
+0,
+1,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"14.0077,63.9168 14.0077,16.9322 60.9923,11.0832 60.9923,58.0678 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0505\" y2=\"45.5349\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 1,
+"hkl": [
+1,
+1,
+1
+],
+"base": [
+1.0,
+0.0,
+-1.0,
+1.0,
+-1.0,
+0.0,
+1.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"51.5023,69.3887 18.2792,40.3014 23.4977,5.61129 56.7208,34.6986 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"55.9999\" y2=\"26.8872\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"45.8058\" y2=\"44.7718\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"42.7827\" y2=\"33.6253\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 1,
+"hkl": [
+1,
+2,
+3
+],
+"base": [
+3.0,
+0.0,
+-1.0,
+2.0,
+-1.0,
+0.0,
+1.0,
+2.0,
+3.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"63.0423,61.3523 18.4688,52.0433 11.9577,13.6477 56.5312,22.9567 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.349\" y2=\"22.1775\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.6434\" y2=\"39.8273\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0941\" y2=\"34.3955\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 1,
+"hkl": [
+-2,
+1,
+0
+],
+"base": [
+-1.0,
+-2.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+-2.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"19.3461,8.12894 55.6539,19.8865 55.6539,66.8711 19.3461,55.1135 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"20.3117\" y2=\"43.709\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"28.4231\" y2=\"34.5606\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 1,
+"hkl": [
+3,
+-1,
+2
+],
+"base": [
+-1.0,
+-3.0,
+0.0,
+1.0,
+1.0,
+-1.0,
+3.0,
+-1.0,
+2.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4268,47.8157 63.5081,61.2113 42.5732,27.1843 11.4919,13.7887 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"54.0505\" y2=\"20.4506\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"29.7297\" y2=\"34.1511\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.75\" y2=\"45.7569\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 1,
+"hkl": [
+0,
+1,
+1
+],
+"base": [
+0.0,
+1.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"20.0538,62.7175 7.96156,18.1314 54.9462,12.2825 67.0384,56.8686 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"43.5461\" y2=\"26.5699\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"40.5231\" y2=\"48.6465\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 2,
+"hkl": [
+0,
+0,
+1
+],
+"base": [
+-1.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,32.3896 52.4418,26.5407 69.5428,42.6104 22.5582,48.4593 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"14.0077\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 2,
+"hkl": [
+1,
+0,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+0.0,
+-1.0,
+0.0,
+1.0,
+0.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"46.0505,69.0272 46.0505,22.0426 28.9495,5.97282 28.9495,52.9574 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"60.9923\" y2=\"34.5755\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 2,
+"hkl": [
+0,
+1,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"14.0077,63.9168 14.0077,16.9322 60.9923,11.0832 60.9923,58.0678 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0505\" y2=\"45.5349\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 2,
+"hkl": [
+1,
+1,
+1
+],
+"base": [
+1.0,
+0.0,
+-1.0,
+1.0,
+-1.0,
+0.0,
+1.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"51.5023,69.3887 18.2792,40.3014 23.4977,5.61129 56.7208,34.6986 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"55.9999\" y2=\"26.8872\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"45.8058\" y2=\"44.7718\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"42.7827\" y2=\"33.6253\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 2,
+"hkl": [
+1,
+2,
+3
+],
+"base": [
+3.0,
+0.0,
+-1.0,
+2.0,
+-1.0,
+0.0,
+1.0,
+2.0,
+3.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"63.0423,61.3523 18.4688,52.0433 11.9577,13.6477 56.5312,22.9567 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.349\" y2=\"22.1775\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.6434\" y2=\"39.8273\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0941\" y2=\"34.3955\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 2,
+"hkl": [
+-2,
+1,
+0
+],
+"base": [
+-1.0,
+-2.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+-2.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"19.3461,8.12894 55.6539,19.8865 55.6539,66.8711 19.3461,55.1135 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"20.3117\" y2=\"43.709\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"28.4231\" y2=\"34.5606\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 2,
+"hkl": [
+3,
+-1,
+2
+],
+"base": [
+-1.0,
+-3.0,
+0.0,
+1.0,
+1.0,
+-1.0,
+3.0,
+-1.0,
+2.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4268,47.8157 63.5081,61.2113 42.5732,27.1843 11.4919,13.7887 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"54.0505\" y2=\"20.4506\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"29.7297\" y2=\"34.1511\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.75\" y2=\"45.7569\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 2,
+"hkl": [
+0,
+1,
+1
+],
+"base": [
+0.0,
+1.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"20.0538,62.7175 7.96156,18.1314 54.9462,12.2825 67.0384,56.8686 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"43.5461\" y2=\"26.5699\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"40.5231\" y2=\"48.6465\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 3,
+"hkl": [
+0,
+0,
+1
+],
+"base": [
+0.0,
+-1.7320508075688772,
+0.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+0.0,
+0.5771366174715414
+],
+"L": [
+1.0,
+1.7320508075688772,
+1.732692
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"15.3944,54.6482 42.5109,51.2726 42.5109,4.28798 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 32.4891,23.7274 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"42.5109,51.2726 59.6056,67.3364 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 59.6056,67.3364 42.5109,51.2726 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"46.1235,31.175 55.9931,40.4494 28.8765,43.825 19.0069,34.5506 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4891,70.712 59.6056,67.3364 59.6056,20.3518 32.4891,23.7274 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,7.6636 32.4891,23.7274 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"14.0077\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 3,
+"hkl": [
+1,
+0,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.732692,
+0.0,
+-1.7320508075688772,
+0.0,
+0.9999999999999999,
+0.0,
+0.0
+],
+"L": [
+1.0,
+1.7320508075688772,
+1.732692
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"15.3944,54.6482 42.5109,51.2726 42.5109,4.28798 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 32.4891,23.7274 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"42.5109,51.2726 59.6056,67.3364 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 59.6056,67.3364 42.5109,51.2726 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"42.4348,55.6955 42.4348,28.579 32.5652,19.3045 32.5652,46.421 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4891,70.712 59.6056,67.3364 59.6056,20.3518 32.4891,23.7274 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,7.6636 32.4891,23.7274 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"60.9923\" y2=\"34.5755\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 3,
+"hkl": [
+0,
+1,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.732692,
+-1.0,
+0.0,
+0.0,
+0.0,
+0.5773502691896258,
+0.0
+],
+"L": [
+1.0,
+1.7320508075688772,
+1.732692
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"15.3944,54.6482 42.5109,51.2726 42.5109,4.28798 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 32.4891,23.7274 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"42.5109,51.2726 59.6056,67.3364 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 59.6056,67.3364 42.5109,51.2726 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"23.9417,52.7461 23.9417,25.6295 51.0583,22.2539 51.0583,49.3705 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4891,70.712 59.6056,67.3364 59.6056,20.3518 32.4891,23.7274 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,7.6636 32.4891,23.7274 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0505\" y2=\"45.5349\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 3,
+"hkl": [
+1,
+1,
+1
+],
+"base": [
+1.0,
+0.0,
+-1.732692,
+1.0,
+-1.7320508075688772,
+0.0,
+0.9999999999999999,
+0.5773502691896258,
+0.5771366174715414
+],
+"L": [
+1.0,
+1.7320508075688772,
+1.732692
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"15.3944,54.6482 42.5109,51.2726 42.5109,4.28798 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 32.4891,23.7274 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"42.5109,51.2726 59.6056,67.3364 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 59.6056,67.3364 42.5109,51.2726 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"43.439,56.2317 29.8845,34.4333 31.561,18.7683 45.1155,40.5667 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4891,70.712 59.6056,67.3364 59.6056,20.3518 32.4891,23.7274 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,7.6636 32.4891,23.7274 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"59.5226\" y2=\"28.3252\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"43.3714\" y2=\"46.9425\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"39.6706\" y2=\"33.2897\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 3,
+"hkl": [
+1,
+2,
+3
+],
+"base": [
+3.0,
+0.0,
+-1.732692,
+2.0,
+-1.7320508075688772,
+0.0,
+0.9999999999999999,
+1.1547005383792517,
+1.7314098524146244
+],
+"L": [
+1.0,
+1.7320508075688772,
+1.732692
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"15.3944,54.6482 42.5109,51.2726 42.5109,4.28798 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 32.4891,23.7274 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"42.5109,51.2726 59.6056,67.3364 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 59.6056,67.3364 42.5109,51.2726 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"50.1229,53.1289 26.6414,42.4899 24.8771,21.8711 48.3586,32.5101 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4891,70.712 59.6056,67.3364 59.6056,20.3518 32.4891,23.7274 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,7.6636 32.4891,23.7274 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"51.9507\" y2=\"22.6353\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"47.6715\" y2=\"42.1085\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"43.5804\" y2=\"33.7646\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 3,
+"hkl": [
+-2,
+1,
+0
+],
+"base": [
+-1.0,
+-3.4641016151377544,
+0.0,
+0.0,
+0.0,
+-1.732692,
+-1.9999999999999998,
+0.5773502691896258,
+0.0
+],
+"L": [
+1.0,
+1.7320508075688772,
+1.732692
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"15.3944,54.6482 42.5109,51.2726 42.5109,4.28798 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 32.4891,23.7274 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"42.5109,51.2726 59.6056,67.3364 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 59.6056,67.3364 42.5109,51.2726 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"28.9984,19.9545 46.0016,27.9289 46.0016,55.0455 28.9984,47.0711 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4891,70.712 59.6056,67.3364 59.6056,20.3518 32.4891,23.7274 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,7.6636 32.4891,23.7274 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"17.3008\" y2=\"42.5382\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"30.1347\" y2=\"34.0457\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 3,
+"hkl": [
+3,
+-1,
+2
+],
+"base": [
+-1.0,
+-5.196152422706632,
+0.0,
+1.0,
+1.7320508075688772,
+-1.732692,
+2.9999999999999996,
+-0.5773502691896258,
+1.1542732349430829
+],
+"L": [
+1.0,
+1.7320508075688772,
+1.732692
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"15.3944,54.6482 42.5109,51.2726 42.5109,4.28798 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 32.4891,23.7274 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"42.5109,51.2726 59.6056,67.3364 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 59.6056,67.3364 42.5109,51.2726 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"34.4679,45.053 49.2842,53.5224 40.5321,29.947 25.7158,21.4776 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4891,70.712 59.6056,67.3364 59.6056,20.3518 32.4891,23.7274 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,7.6636 32.4891,23.7274 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"57.5685\" y2=\"25.0901\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"31.082\" y2=\"33.8313\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"44.7373\" y2=\"47.2683\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 3,
+"hkl": [
+0,
+1,
+1
+],
+"base": [
+0.0,
+1.7320508075688772,
+-1.732692,
+-1.0,
+0.0,
+0.0,
+0.0,
+0.5773502691896258,
+0.5771366174715414
+],
+"L": [
+1.0,
+1.7320508075688772,
+1.732692
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"15.3944,54.6482 42.5109,51.2726 42.5109,4.28798 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 32.4891,23.7274 15.3944,7.6636 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"42.5109,51.2726 59.6056,67.3364 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,54.6482 32.4891,70.712 59.6056,67.3364 42.5109,51.2726 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"27.4305,52.0551 20.4529,26.3205 47.5695,22.9449 54.5471,48.6795 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4891,70.712 59.6056,67.3364 59.6056,20.3518 32.4891,23.7274 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"15.3944,7.6636 32.4891,23.7274 59.6056,20.3518 42.5109,4.28798 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"43.5472\" y2=\"26.5741\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"40.5225\" y2=\"48.6476\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 4,
+"hkl": [
+0,
+0,
+1
+],
+"base": [
+-1.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,32.3896 52.4418,26.5407 69.5428,42.6104 22.5582,48.4593 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"14.0077\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 4,
+"hkl": [
+1,
+0,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+0.0,
+-1.0,
+0.0,
+1.0,
+0.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"46.0505,69.0272 46.0505,22.0426 28.9495,5.97282 28.9495,52.9574 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"60.9923\" y2=\"34.5755\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 4,
+"hkl": [
+0,
+1,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"14.0077,63.9168 14.0077,16.9322 60.9923,11.0832 60.9923,58.0678 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0505\" y2=\"45.5349\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 4,
+"hkl": [
+1,
+1,
+1
+],
+"base": [
+1.0,
+0.0,
+-1.0,
+1.0,
+-1.0,
+0.0,
+1.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"51.5023,69.3887 18.2792,40.3014 23.4977,5.61129 56.7208,34.6986 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"55.9999\" y2=\"26.8872\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"45.8058\" y2=\"44.7718\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"42.7827\" y2=\"33.6253\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 4,
+"hkl": [
+1,
+2,
+3
+],
+"base": [
+3.0,
+0.0,
+-1.0,
+2.0,
+-1.0,
+0.0,
+1.0,
+2.0,
+3.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"63.0423,61.3523 18.4688,52.0433 11.9577,13.6477 56.5312,22.9567 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.349\" y2=\"22.1775\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.6434\" y2=\"39.8273\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0941\" y2=\"34.3955\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 4,
+"hkl": [
+-2,
+1,
+0
+],
+"base": [
+-1.0,
+-2.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+-2.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"19.3461,8.12894 55.6539,19.8865 55.6539,66.8711 19.3461,55.1135 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"20.3117\" y2=\"43.709\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"28.4231\" y2=\"34.5606\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 4,
+"hkl": [
+3,
+-1,
+2
+],
+"base": [
+-1.0,
+-3.0,
+0.0,
+1.0,
+1.0,
+-1.0,
+3.0,
+-1.0,
+2.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4268,47.8157 63.5081,61.2113 42.5732,27.1843 11.4919,13.7887 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"54.0505\" y2=\"20.4506\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"29.7297\" y2=\"34.1511\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.75\" y2=\"45.7569\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 4,
+"hkl": [
+0,
+1,
+1
+],
+"base": [
+0.0,
+1.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"20.0538,62.7175 7.96156,18.1314 54.9462,12.2825 67.0384,56.8686 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"43.5461\" y2=\"26.5699\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"40.5231\" y2=\"48.6465\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 5,
+"hkl": [
+0,
+0,
+1
+],
+"base": [
+-1.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,32.3896 52.4418,26.5407 69.5428,42.6104 22.5582,48.4593 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"14.0077\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 5,
+"hkl": [
+1,
+0,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+0.0,
+-1.0,
+0.0,
+1.0,
+0.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"46.0505,69.0272 46.0505,22.0426 28.9495,5.97282 28.9495,52.9574 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"60.9923\" y2=\"34.5755\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 5,
+"hkl": [
+0,
+1,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"14.0077,63.9168 14.0077,16.9322 60.9923,11.0832 60.9923,58.0678 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0505\" y2=\"45.5349\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 5,
+"hkl": [
+1,
+1,
+1
+],
+"base": [
+1.0,
+0.0,
+-1.0,
+1.0,
+-1.0,
+0.0,
+1.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"51.5023,69.3887 18.2792,40.3014 23.4977,5.61129 56.7208,34.6986 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"55.9999\" y2=\"26.8872\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"45.8058\" y2=\"44.7718\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"42.7827\" y2=\"33.6253\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 5,
+"hkl": [
+1,
+2,
+3
+],
+"base": [
+3.0,
+0.0,
+-1.0,
+2.0,
+-1.0,
+0.0,
+1.0,
+2.0,
+3.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"63.0423,61.3523 18.4688,52.0433 11.9577,13.6477 56.5312,22.9567 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.349\" y2=\"22.1775\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.6434\" y2=\"39.8273\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0941\" y2=\"34.3955\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 5,
+"hkl": [
+-2,
+1,
+0
+],
+"base": [
+-1.0,
+-2.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+-2.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"19.3461,8.12894 55.6539,19.8865 55.6539,66.8711 19.3461,55.1135 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"20.3117\" y2=\"43.709\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"28.4231\" y2=\"34.5606\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 5,
+"hkl": [
+3,
+-1,
+2
+],
+"base": [
+-1.0,
+-3.0,
+0.0,
+1.0,
+1.0,
+-1.0,
+3.0,
+-1.0,
+2.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4268,47.8157 63.5081,61.2113 42.5732,27.1843 11.4919,13.7887 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"54.0505\" y2=\"20.4506\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"29.7297\" y2=\"34.1511\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.75\" y2=\"45.7569\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 5,
+"hkl": [
+0,
+1,
+1
+],
+"base": [
+0.0,
+1.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"20.0538,62.7175 7.96156,18.1314 54.9462,12.2825 67.0384,56.8686 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"43.5461\" y2=\"26.5699\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"40.5231\" y2=\"48.6465\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 6,
+"hkl": [
+0,
+0,
+1
+],
+"base": [
+-1.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,32.3896 52.4418,26.5407 69.5428,42.6104 22.5582,48.4593 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"14.0077\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 6,
+"hkl": [
+1,
+0,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+0.0,
+-1.0,
+0.0,
+1.0,
+0.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"46.0505,69.0272 46.0505,22.0426 28.9495,5.97282 28.9495,52.9574 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"60.9923\" y2=\"34.5755\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"33.2247\" y2=\"33.4826\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 6,
+"hkl": [
+0,
+1,
+0
+],
+"base": [
+0.0,
+0.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"14.0077,63.9168 14.0077,16.9322 60.9923,11.0832 60.9923,58.0678 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0505\" y2=\"45.5349\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 6,
+"hkl": [
+1,
+1,
+1
+],
+"base": [
+1.0,
+0.0,
+-1.0,
+1.0,
+-1.0,
+0.0,
+1.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"51.5023,69.3887 18.2792,40.3014 23.4977,5.61129 56.7208,34.6986 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"55.9999\" y2=\"26.8872\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"45.8058\" y2=\"44.7718\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"42.7827\" y2=\"33.6253\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 6,
+"hkl": [
+1,
+2,
+3
+],
+"base": [
+3.0,
+0.0,
+-1.0,
+2.0,
+-1.0,
+0.0,
+1.0,
+2.0,
+3.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"63.0423,61.3523 18.4688,52.0433 11.9577,13.6477 56.5312,22.9567 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.349\" y2=\"22.1775\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"48.6434\" y2=\"39.8273\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.0941\" y2=\"34.3955\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 6,
+"hkl": [
+-2,
+1,
+0
+],
+"base": [
+-1.0,
+-2.0,
+0.0,
+0.0,
+0.0,
+-1.0,
+-2.0,
+1.0,
+0.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"19.3461,8.12894 55.6539,19.8865 55.6539,66.8711 19.3461,55.1135 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"20.3117\" y2=\"43.709\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"28.4231\" y2=\"34.5606\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"37.5\" y2=\"49.2462\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 6,
+"hkl": [
+3,
+-1,
+2
+],
+"base": [
+-1.0,
+-3.0,
+0.0,
+1.0,
+1.0,
+-1.0,
+3.0,
+-1.0,
+2.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"32.4268,47.8157 63.5081,61.2113 42.5732,27.1843 11.4919,13.7887 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"54.0505\" y2=\"20.4506\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"29.7297\" y2=\"34.1511\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"46.75\" y2=\"45.7569\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+},
+{
+"type": 6,
+"hkl": [
+0,
+1,
+1
+],
+"base": [
+0.0,
+1.0,
+-1.0,
+-1.0,
+0.0,
+0.0,
+0.0,
+1.0,
+1.0
+],
+"L": [
+1.0,
+1.0,
+1.0
+],
+"svg": "<svg version=\"1.1\"\n     baseProfile=\"full\"\n     width=\"75\" height=\"75\">\n\n<polygon points=\"5.45718,55.8819 52.4418,50.033 52.4418,3.04836 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 22.5582,24.967 5.45718,8.89728 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"52.4418,50.033 69.5428,66.1027 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,55.8819 22.5582,71.9516 69.5428,66.1027 52.4418,50.033 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"20.0538,62.7175 7.96156,18.1314 54.9462,12.2825 67.0384,56.8686 \" stroke=\"blue\" stroke-width=\"2\" fill=\"blue\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"22.5582,71.9516 69.5428,66.1027 69.5428,19.1181 22.5582,24.967 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<polygon points=\"5.45718,8.89728 22.5582,24.967 69.5428,19.1181 52.4418,3.04836 \" stroke=\"black\" stroke-width=\"2\" fill=\"grey\" fill-opacity=\"0.3\" stroke-linejoin=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"43.5461\" y2=\"26.5699\" stroke=\"#c83737\" stroke-width=\"3\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"40.5231\" y2=\"48.6465\" stroke=\"#5aa02c\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n<line x1=\"37.5\" y1=\"37.5\" x2=\"25.7538\" y2=\"38.9622\" stroke=\"#ffcc00\" stroke-width=\"1\" fill=\"black\" stroke-linecap=\"round\" />\n</svg>"
+}
+]

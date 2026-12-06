@@ -65,7 +65,7 @@ def test_setter_quirks():
         assert math.isnan(p.get_parameter("membrane_width"))
 
 
-@pytest.mark.parametrize("script", ["gen_fourier_tables.py", "gen_volume_tables.py"])
+@pytest.mark.parametrize("script", ["gen_fourier_tables.py", "gen_volume_tables.py", "gen_tooltips.py"])
 def test_generated_tables_up_to_date(script):
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "codegen" / script), "--check"], capture_output=True)
     assert r.returncode == 0, r.stdout

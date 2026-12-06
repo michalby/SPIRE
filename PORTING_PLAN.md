@@ -413,8 +413,8 @@ A one-to-one rebuild of `qt_gui.cpp` / `qt_sp.cpp`, using `QtWidgets` + `QtSvgWi
   Replicated quirks:
   * the initial value-spinbox range is 0–99.99 until the control combo changes;
   * the UC-z spinbox maximum is 99.99;
-  * membrane row 0: if `d ≠ 0` or `w < 0.02`, both are reset to `d = 0, w = 0.02` (even a valid larger
-    width) with the same message;
+  * membrane row 0: if `d ≠ 0` or `w < 0.02`, both are reset to `d = 0, w = 0.02` with the same message
+    (a valid width of 0.02 or more at `d = 0` is kept; an earlier draft of this plan said otherwise);
   * "Fill in projection" checkboxes are labelled `Channel i` / `Membrane i`;
   * X resolution 1–600, Z resolution 1–250;
   * Invert is checked by default.
@@ -422,7 +422,7 @@ A one-to-one rebuild of `qt_gui.cpp` / `qt_sp.cpp`, using `QtWidgets` + `QtSvgWi
   supersample / ray), and in Export: "Save 3D model…" (STL/OBJ/PLY/GLB, Taubin, decimation, etc., from
   `spire_model.py`'s inputs).
 * **Threading:** C++ uses four `QThread`s and touches `sp` from several of them without locks. The port
-  uses a `QThreadPool` with one serial worker per role (projection, measurement, batch) and immutable
+  uses one serial `QThread` worker per role (projection, measurement, batch, export; `gui.workers`) and immutable
   `Params` snapshots. That fixes the races without changing what the user sees. The status-bar
   Ready/Busy indicators, "request compute only when idle" and autoupdate semantics stay the same.
   A cancellation token plus progress callbacks (as in MISTER PLIS's `progress(fraction, msg)`) lets long
@@ -556,7 +556,7 @@ Parameter matrix (about 400 cases, ~200 MB, stored with Git LFS or regenerated i
 | M4 ✅ | Thinning / networks | Rust homotopic thinning + Python reference, libstdc++ ordering emulation (done: T1) | 3–5 d |
 | M5 ✅ | Continuous engine | move `_spire.py` in, 7 surfaces + gradients, non-cubic frame, SPIRE pixel grid, projection modes (count / supersample / ray), channel labels, continuous measurements, mesh export | 6–8 d |
 | M6 ✅ | Batch + CLIs + post-processing | batch lib, compat CLI, new CLI, tables generator, imaging with C++ semantics | 4–5 d |
-| M7 | GUI | PySide6 rebuild of all tabs, worker model, legend rendering, orientation SVG, engine switch, mesh export UI, diff view | 8–10 d |
+| M7 ✅ | GUI | PySide6 rebuild of all tabs, worker model, legend rendering, orientation SVG, engine switch, mesh export UI, diff view | 8–10 d |
 | M8 | Hardening and release | docs (user guide, engine differences, API), benchmarks, packaging (wheels + PyInstaller app bundles for Win/macOS/Linux, replacing the old precompiled Windows binaries), migration notes | 3–4 d |
 
 Total ≈ 45–55 working days for one developer. M2 is the critical path, because it unblocks the
@@ -588,15 +588,15 @@ measurements and the GUI. M5 can run in parallel with M3/M4.
 | Max-radius-covering transform | `distance_transform::compute_max_radius_covering` | Rust | T1 | ✅ M4 (golden) |
 | Exports: grid, surface points, network, mrct | `print_*` | `cli export`, GUI Export | T1 | ✅ M4 (byte-identical text) |
 | Post-processing: blur, noise, grains, mix, invert | `img_manip.cpp` | `imaging` | T1 (seeded) / T3 | ✅ M6 (byte-identical to the C++ with the same seed: `random.npz` probe) |
-| Batch: lists, ranges, odometer, hkl de-dup, summary | `batch_lib.cpp`, `qt_gui.hpp` | `batch` | T1 | ✅ M6 (GUI legend rendering: M7; descending ranges count down instead of looping forever) |
+| Batch: lists, ranges, odometer, hkl de-dup, summary | `batch_lib.cpp`, `qt_gui.hpp` | `batch` | T1 | ✅ M6 (descending ranges count down instead of looping forever; the GUI batch runs on a copy of the parameters) |
 | Batch tool CLI incl. random mode, skip, faulty log, post-processing mode | `batch_tool.cpp` | `cli.batch_compat` | T1 | ✅ M6 (images, summaries, faulty logs identical to the C++ tool: `batch/batch.json`; `spire batch` adds `--jobs`) |
 | Lookup-table generator | `get_channel_proportions.cpp` | `tablegen`, `spire tables` | T1 | ✅ M6 (`vols_Lonsdaleite.dat` byte-identical; any type) |
-| Orientation SVG sketch | `slice_orientation_visualisation.cpp`, `drawme`, `svglib` | `gui.orientation_svg` | T1 (string) | ☐ |
-| Unit-cell overlay | `draw_unitcell` | `gui` | T3 | ☐ |
-| Parameter legend in PNG margin | `save_png_legend` | `gui.legend` | T2 | ☐ |
-| GUI tabs, widgets, tooltips, status bar | `qt_gui.cpp` | `gui` | T3 | ☐ |
-| Background computation, busy indicators, autoupdate | `qt_gui.cpp` threads | `gui.workers` | T3 | ☐ |
-| **New:** engine switch, continuous projection modes, 3D mesh export, diff view, seeded post-processing, library API | — | — | — | ◐ M5/M6: engine switch, continuous modes, mesh export, library API, seeded post-processing, `spire` CLI, parallel batches; diff view pending (M7) |
+| Orientation SVG sketch | `slice_orientation_visualisation.cpp`, `drawme`, `svglib` | `gui.orientation_svg` | T1 (string) | ✅ M7 (byte-identical SVG strings: `gui/orientation.json`) |
+| Unit-cell overlay | `draw_unitcell` | `gui.render` | T3 | ✅ M7 (same integer pixel arithmetic, unit tests) |
+| Parameter legend in PNG margin | `save_png_legend` | `gui.render` | T2 | ✅ M7 (same layout maths; glyphs depend on the platform font) |
+| GUI tabs, widgets, tooltips, status bar | `qt_gui.cpp` | `gui.window` | T3 | ✅ M7 (all tabs; tooltips generated from `sp_gui_tooltips.h`; UC-z scale enabled for Lonsdaleite, see §4.2) |
+| Background computation, busy indicators, autoupdate | `qt_gui.cpp` threads | `gui.workers` | T3 | ✅ M7 (serial worker per role, parameter snapshots, cancellation) |
+| **New:** engine switch, continuous projection modes, 3D mesh export, diff view, seeded post-processing, library API | — | — | — | ✅ M5–M7: engine switch, continuous modes, mesh export, library API, seeded post-processing, `spire` CLI, parallel batches; diff view and GUI controls for all of these ✅ M7 |
 
 ---
 
