@@ -16,4 +16,7 @@ class Engine(str, Enum):
     CONTINUOUS = "continuous"
 
 
-__all__ = ["Engine", "__version__"]
+from .api import measure_slice, project  # noqa: E402
+from .params import Params  # noqa: E402
+
+__all__ = ["Engine", "Params", "__version__", "measure_slice", "project"]
