@@ -46,16 +46,18 @@ def test_defaults_and_first_projection(app, win):
     assert win.p.n_points_x == 150 and win.p.n_points_z == 75
     assert win.invert_control.object().isChecked()
     assert win.x_points_control.object().maximum() >= 4000 and win.z_points_control.object().maximum() >= 4000
-    assert win.channel_prop_control.object().maximum() == pytest.approx(99.99)  # until the combo changes
-    assert win.uc_size_control_c.object().maximum() == pytest.approx(99.99)
+    assert win.channel_prop_control.object().maximum() == 1.0  # volume proportion: 0..1 from the start
+    assert win.uc_size_control_a.object().singleStep() == 1.0 and win.uc_size_control_c.object().singleStep() == 1.0
     assert [win.controls.tabText(i) for i in range(win.controls.count())] == [
-        "Parameters", "Measurements", "Batch creation", "Post Processing", "Export", "About", "License"]
-    assert win.status_bar_status_p.text() == "Projection\n\nReady"
+        "Parameters", "Measure", "Batch", "Effects", "Export"]
+    assert win.sp_state == 0 and win.status_bar_status_p.toolTip() == "Projection: Ready"
     assert win.slice_thickness_control.object().singleStep() == 1.0
     assert win.slice_position_control.object().singleStep() == 1.0
+    assert not win.autoupdate_control.isChecked()  # scripted windows do not update on their own
+    assert {a.iconText() for a in win.toolbar.actions()} >= {"Compute", "Auto Update", "Float", "Save Image"}
     ref = project(win.p).image(True, "LIN")
     np.testing.assert_array_equal(win.current_image(), ref)
-    assert "Phi=    0" in win.status_bar_or.text()
+    assert win.status_bar_or.text().startswith("φ 0°")
 
 
 def test_hkl_and_zero_hkl(app, win):
@@ -151,6 +153,14 @@ def test_section_sketch():
     assert svg.count("<polygon") == 7
 
 
+def test_batch_progress_survives_rebuilt_fields(app, win):
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    win.level_par_type.object().setCurrentIndex(1)  # rebuilds the batch fields
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    win.batch_progress.setValue(0)  # was deleted with the old fields before
+
+
 def test_level_parameter_switch_rebuilds_batch_fields(app, win):
     labels = [b.label().text() for b in win.batch_values]
     assert "Volume Proportion" in labels and "Level Set" not in labels
@@ -222,7 +232,7 @@ def test_batch(app, win, tmp_path):
     assert win.batch_compute_start.isEnabled() and win.p.type == 2  # the batch did not change the display
     vals["Structure Type"].setText("Nonsense")
     win.start_batch_computing()
-    assert "background: rgb(255, 0, 0)" in vals["Structure Type"].styleSheet()
+    assert "#ff3b30" in vals["Structure Type"].styleSheet()  # marked invalid
 
 
 def test_exports(app, win, tmp_path):

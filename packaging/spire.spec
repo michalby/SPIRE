@@ -41,7 +41,7 @@ if sys.platform == "darwin":
     # gui_exe first: BUNDLE launches the first executable it sees, and COLLECT lists "spire" (the command
     # line) before "spire-gui". The plist keeps the app a normal foreground app with a Dock icon and menu bar.
     app = BUNDLE(  # noqa: F821
-        gui_exe, coll, name="SPIRE.app", icon=None, bundle_identifier="org.spire-py.SPIRE",
+        gui_exe, coll, name="SPIRE.app", icon=str(ROOT / "packaging/SPIRE.icns"), bundle_identifier="org.spire-py.SPIRE",
         info_plist={"CFBundleName": "SPIRE", "CFBundleDisplayName": "SPIRE", "CFBundleExecutable": "spire-gui",
                     "LSBackgroundOnly": False, "NSHighResolutionCapable": True,
                     "NSRequiresAquaSystemAppearance": False})

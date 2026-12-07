@@ -54,18 +54,19 @@ Start it with `spire-gui`, or `python -m spire.gui`:
   the app bundle falls back to its own copy).
 - `--params FILE` opens a parameter file.
 
-The window has the same tabs as SPIRE and most of its controls, ranges, defaults and tooltips. On macOS it
-uses the system's file dialogs and menu bar (File, Projection, Help) with the usual shortcuts: ⌘O opens
-parameters, ⌘S saves the image, ⇧⌘S saves the image and its parameters, ⌘R computes the projection.
+The window follows the macOS layout of a document app: a toolbar (Open, Save Image, Image + Params,
+3D Model, Compute, Auto Update, Float), the projection as the main canvas, and an inspector on the right with
+the tabs **Parameters**, **Measure**, **Batch**, **Effects** (SPIRE's Post Processing) and **Export**. About
+and the licences are in the Help menu. Shortcuts: ⌘O opens parameters, ⌘S saves the image, ⇧⌘S saves the
+image and its parameters, ⌘R computes the projection, ⇧⌘F floats it. Auto Update is on by default.
 
 | Tab | What it does |
 |---|---|
 | **Parameters** | Structure type, unit-cell scales, level set or volume proportion, slice size, position and orientation (*hkl*), resolution, membranes and filled channels. The image updates automatically unless you turn autoupdate off. |
-| **Measurements** | Channel volumes, membrane areas, percolation thresholds and the topological network, per primitive unit cell or per slice. |
-| **Batch creation** | Lists `1,2,3` or ranges `start:stop:step` for any parameter. Writes `<prefix>_<n>.png` and `<prefix>_summary.txt`, optionally with the parameters printed under each image. |
-| **Post Processing** | Gaussian blur, grains and Gaussian noise on the displayed image, applied in that order, then inversion. |
+| **Measure** | Channel volumes, membrane areas, percolation thresholds and the topological network, per primitive unit cell or per slice. |
+| **Batch** | Lists `1,2,3` or ranges `start:stop:step` for any parameter. Writes `<prefix>_<n>.png` and `<prefix>_summary.txt`, optionally with the parameters printed under each image. |
+| **Effects** | Gaussian blur, grains and Gaussian noise on the displayed image, applied in that order, then inversion. |
 | **Export** | The voxel grid, channel surface points, topological network, width distribution and max-radius-covering transform as text files, and a 3D model of the solid (STL, OBJ, PLY, GLB, OFF). |
-| **About**, **License** | Credits and licence texts. |
 
 Controls that SPIRE does not have:
 

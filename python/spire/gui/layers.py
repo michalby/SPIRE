@@ -191,7 +191,7 @@ class LayerStack(QWidget):
         self.warning.setWordWrap(True)
         self.warning.setAttribute(Qt.WidgetAttribute.WA_MacSmallSize)
 
-        title = QLabel("Layers across the surface", self)
+        self.title = title = QLabel("Layers across the surface", self)
         title.setToolTip("Channels and membranes in the order they lie along the distance from the surface. "
                          "Fill sets which layers are opaque in the projection.")
         buttons = QHBoxLayout()

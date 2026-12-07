@@ -23,33 +23,37 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
-from PySide6.QtCore import QByteArray, QLocale, QSignalBlocker, QStandardPaths, Qt, Signal
-from PySide6.QtGui import QAction, QIcon, QKeySequence, QPixmap
+from PySide6.QtCore import QByteArray, QEvent, QLocale, QSignalBlocker, QSize, QStandardPaths, Qt, Signal
+from PySide6.QtGui import QAction, QColor, QIcon, QKeySequence, QPalette, QPixmap
 from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtWidgets import (
     QBoxLayout,
     QCheckBox,
     QComboBox,
+    QDialog,
     QDoubleSpinBox,
     QFileDialog,
+    QFormLayout,
     QFrame,
     QHBoxLayout,
     QHeaderView,
     QLabel,
     QLineEdit,
+    QMainWindow,
     QMenuBar,
     QMessageBox,
     QProgressBar,
     QPushButton,
     QScrollArea,
     QSizePolicy,
-    QSpacerItem,
     QSpinBox,
+    QSplitter,
     QStatusBar,
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
     QTextEdit,
+    QToolBar,
     QVBoxLayout,
     QWidget,
 )
@@ -71,6 +75,7 @@ from ..params import (
 from . import tooltips as T
 from .floating import MODES as BLEND_MODES
 from .floating import FloatingProjection
+from .icons import symbol
 from .layers import LayerStack
 from .orientation_svg import section_visualization
 from .prefs import settings
@@ -91,6 +96,7 @@ LICENSE_FILES = ("LICENSE_GPLv3.txt", "LICENSE_lGPLv3.txt", "LICENSE_mBSD.txt", 
 SPACE_BETWEEN_ITEMS = 20
 CSL = re.compile(r"^([+-]?([0-9]+[.])?[0-9]+)+(,([+-]?([0-9]+[.])?[0-9]+))*$")
 RANGE = re.compile(r"^(([+-]?([0-9]+[.])?[0-9]+):([+-]?([0-9]+[.])?[0-9]+):([+-]?([0-9]+[.])?[0-9]+))?$")
+INVALID_FIELD = "QLineEdit { border: 2px solid #ff3b30; border-radius: 4px; }"  # macOS system red
 HEXAGONAL = (3,)  # types whose z scale is independent of xy
 MAX_POINTS = 10000  # resolution limit of the spin boxes (SPIRE: 600 in x, 250 in z); memory is checked instead
 BYTES_PER_VOXEL = 20  # exact engine: shell, signs, distances, output grid and channels, EDT work space
@@ -204,7 +210,7 @@ def display_image(projection: np.ndarray, scaling: str, invert: bool, blur: int 
 
 
 # ------------------------------------------------------------------ the window
-class MainWindow(QWidget):
+class MainWindow(QMainWindow):
     """The GUI. ``interactive=False`` skips modal dialogs (for tests and scripted use)."""
 
     parameter_changed = Signal()
@@ -221,7 +227,7 @@ class MainWindow(QWidget):
         self.interactive = interactive
         self.qloc = QLocale()
         self.setWindowTitle("SPIRE")
-        icon = RESOURCES / "icon.ico"
+        icon = RESOURCES / "icon.png"
         if icon.exists():
             self.setWindowIcon(QIcon(str(icon)))
         # the displayed structure (sp in the C++)
@@ -257,6 +263,8 @@ class MainWindow(QWidget):
         self.update_measurements_structure()
         self.set_up_signals_and_slots()
         self.set_up_menus()
+        if self.interactive and self.settings.value("autoupdate", True, bool):
+            self.autoupdate_control.setChecked(True)
         self.set_state(0, 0)
         self.set_state(1, 0)
         self.compute_projection()
@@ -274,19 +282,17 @@ class MainWindow(QWidget):
         self.batch_scroll_subwidget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.pp_widget = QWidget(self.controls)
         self.save_widget = QWidget(self.controls)
-        self.about_widget = QWidget(self.controls)
-        self.license_widget = QWidget(self.controls)
-        for w, name in ((self.parameters_widget, "Parameters"), (self.measurement_widget, "Measurements"),
-                        (self.batch_widget, "Batch creation"), (self.pp_widget, "Post Processing"),
-                        (self.save_widget, "Export"), (self.about_widget, "About"),
-                        (self.license_widget, "License")):
+        self.about_widget = QWidget()  # shown from the Help menu
+        self.license_widget = QWidget()
+        for w, name in ((self.parameters_widget, "Parameters"), (self.measurement_widget, "Measure"),
+                        (self.batch_widget, "Batch"), (self.pp_widget, "Effects"), (self.save_widget, "Export")):
             self.controls.addTab(w, name)
 
         # measurements
         header = ["Volume", "Area", "Perc. threshold", "Max. pore dia."]
-        self.measurements_slice = Labeled("vl", "Measurements of entire slice", QTableWidget(0, 4),
+        self.measurements_slice = Labeled("vl", "Whole Slice", QTableWidget(0, 4),
                                           self.measurement_widget)
-        self.measurements_uc = Labeled("vl", "Measurements of a single, primitive unit cell in (001) orientation",
+        self.measurements_uc = Labeled("vl", "Primitive Unit Cell, (001) Orientation",
                                        QTableWidget(0, 4), self.measurement_widget)
         for t in (self.measurements_slice.object(), self.measurements_uc.object()):
             t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -299,25 +305,25 @@ class MainWindow(QWidget):
                 lab.setWordWrap(True)
                 lab.setAttribute(Qt.WidgetAttribute.WA_MacSmallSize)
                 lst.append(lab)
-        self.measurements_pixinfo_slice[0].setText("Voxel sizes (dx,dy,dz):")
-        self.measurements_pixinfo_uc[0].setText("Voxel sizes (dx,dy,dz):")
+        self.measurements_pixinfo_slice[0].setText("Voxel size (dx, dy, dz):")
+        self.measurements_pixinfo_uc[0].setText("Voxel size (dx, dy, dz):")
 
         # export
-        self.choose_path_prefix = QPushButton("Choose location and prefix", self.save_widget)
-        self.save_grid_control = QPushButton("Save grid", self.save_widget)
-        self.save_surface_points_control = QPushButton("Save membrane points", self.save_widget)
-        self.path_prefix_control = Labeled("vl", "Path and prefix", QLineEdit(), self.save_widget)
-        self.save_network_control = QPushButton("Save channel network", self.save_widget)
-        self.save_width_control = QPushButton("Save channel width distribution", self.save_widget)
-        self.save_mrct_control = QPushButton("Save max-radius-covering transform", self.save_widget)
-        self.save_model_control = QPushButton("Save 3D model…", self.save_widget)
-        self.model_voxel = Labeled("hl", "Voxel size (0 = automatic)", _dspin(0.0, 1.0, 0.005, 4), self.save_widget)
+        self.choose_path_prefix = QPushButton("Choose…", self.save_widget)
+        self.save_grid_control = QPushButton("Voxel Grid", self.save_widget)
+        self.save_surface_points_control = QPushButton("Membrane Points", self.save_widget)
+        self.path_prefix_control = Labeled("vl", "Location and prefix", QLineEdit(), self.save_widget)
+        self.save_network_control = QPushButton("Channel Network", self.save_widget)
+        self.save_width_control = QPushButton("Channel Width Distribution", self.save_widget)
+        self.save_mrct_control = QPushButton("Max-Radius-Covering Transform", self.save_widget)
+        self.save_model_control = QPushButton("Save 3D Model…", self.save_widget)
+        self.model_voxel = Labeled("hl", "Voxel size (0 = auto)", _dspin(0.0, 1.0, 0.005, 4), self.save_widget)
         self.model_smooth = Labeled("hl", "Smoothing iterations", _spin(0, 200, 0), self.save_widget)
-        self.model_keep = Labeled("hl", "Keep triangles (fraction)", _dspin(0.01, 1.0, 0.05, 2), self.save_widget)
+        self.model_keep = Labeled("hl", "Keep triangles", _dspin(0.01, 1.0, 0.05, 2), self.save_widget)
         self.model_keep.object().setValue(1.0)
-        self.model_min_piece = Labeled("hl", "Drop pieces below (fraction)", _dspin(0.0, 0.5, 0.001, 3),
+        self.model_min_piece = Labeled("hl", "Drop pieces below", _dspin(0.0, 0.5, 0.001, 3),
                                        self.save_widget)
-        self.model_surface = QCheckBox("Surface only (open sheet, not the solid)", self.save_widget)
+        self.model_surface = QCheckBox("Surface only (an open sheet, not the solid)", self.save_widget)
 
         # parameters: buttons
         self.button_save = QPushButton("Save Image…", self.parameters_widget)
@@ -325,19 +331,19 @@ class MainWindow(QWidget):
         self.button_render = QPushButton("Compute Projection", self.parameters_widget)
         self.button_read_pars = QPushButton("Open Parameters…", self.parameters_widget)
         self.button_write_pars = QPushButton("Save Parameters…", self.parameters_widget)
-        self.button_measure_vol = QPushButton("Measure Volume", self.measurement_widget)
-        self.button_measure_area = QPushButton("Measure Area", self.measurement_widget)
-        self.button_measure_percthres = QPushButton("Compute percolation threshold", self.measurement_widget)
+        self.button_measure_vol = QPushButton("Volume", self.measurement_widget)
+        self.button_measure_area = QPushButton("Area", self.measurement_widget)
+        self.button_measure_percthres = QPushButton("Percolation", self.measurement_widget)
         self.measurement_object = QComboBox(self.measurement_widget)
-        self.measurement_object.insertItem(0, "UC")
-        self.measurement_object.insertItem(1, "Slice")
+        self.measurement_object.insertItem(0, "Unit Cell")
+        self.measurement_object.insertItem(1, "Whole Slice")
 
         # structure
-        self.uc_size_control_a = Labeled("vl", "Unit Cell Scale Factor (xy)", _dspin(0.001, 10000.0, 0.01, 3),
+        self.uc_size_control_a = Labeled("vl", "Unit Cell Scale Factor (xy)", _dspin(0.001, 10000.0, 1.0, 3),
                                          self.parameters_widget)
-        self.uc_size_control_c = Labeled("vl", "Unit Cell Scale Factor  (z)", _dspin(0.001, None, 0.01, 3),
-                                         self.parameters_widget)  # maximum stays 99.99, as in C++
-        self.channel_prop_control = Labeled("vl", "", _dspin(step=0.01), self.parameters_widget)  # 0–99.99 at first
+        self.uc_size_control_c = Labeled("vl", "Unit Cell Scale Factor (z)", _dspin(0.001, 10000.0, 1.0, 3),
+                                         self.parameters_widget)
+        self.channel_prop_control = Labeled("vl", "", _dspin(0.0, 1.0, 0.01, 3), self.parameters_widget)
         self.level_par_type = Labeled("vl", "Surface control parameter", QComboBox(), self.parameters_widget)
         self.level_par_type.object().insertItem(0, PARAMETER_NAMES_HR[4])
         self.level_par_type.object().insertItem(1, PARAMETER_NAMES_HR[3])
@@ -346,15 +352,9 @@ class MainWindow(QWidget):
             self.surface_type_control.object().insertItem(i, name)
         self.draw_area = QLabel(self)
         self.draw_area.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignHCenter)
-        self.draw_area.setMinimumSize(500, 500)
+        self.draw_area.setMinimumSize(320, 320)
         self.draw_area.setSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.MinimumExpanding)
         self.draw_area.setWordWrap(True)
-        self.button_float = QPushButton("Float in Own Window", self)
-        self.button_float.setToolTip("Shows the projection in a separate window that you can place over other "
-                                     "apps, resize, make see-through or blend (Multiply, Screen). It keeps "
-                                     "updating with Compute Projection and Autoupdate.")
-        self.float_info = QLabel(self)
-        self.float_info.setAttribute(Qt.WidgetAttribute.WA_MacSmallSize)
         self.orientation_visualisation = QSvgWidget(self.parameters_widget)
         self.orientation_visualisation.setSizePolicy(QSizePolicy.Policy.MinimumExpanding,
                                                      QSizePolicy.Policy.MinimumExpanding)
@@ -368,9 +368,9 @@ class MainWindow(QWidget):
         self.slice_width_control = Labeled("hl", "Slice Width", _dspin(0.001, 10000, 1.0, 3), self.parameters_widget)
         self.slice_position_control = Labeled("hl", "Slice Position", _dspin(-1000, 1000, 1.0, 3),
                                               self.parameters_widget)
-        self.button_set_to_uc_dim = QPushButton("Set to UC", self.parameters_widget)
+        self.button_set_to_uc_dim = QPushButton("Set to Unit Cell", self.parameters_widget)
         self.draw_uc_control = QCheckBox(self.parameters_widget)
-        self.draw_uc_control.setText("Draw unitcell")
+        self.draw_uc_control.setText("Draw unit cell on the image")
         self.miller_h_control = Labeled("hl", "h", _spin(-500, 500), self.parameters_widget)
         self.miller_k_control = Labeled("hl", "k", _spin(-500, 500), self.parameters_widget)
         self.miller_l_control = Labeled("hl", "l", _spin(-500, 500), self.parameters_widget)
@@ -385,35 +385,38 @@ class MainWindow(QWidget):
         for i, s in enumerate(IMG_SCALING_CHOICES):
             self.image_scaling_control.object().insertItem(i, s)
         self.invert_control = Labeled("vl", "", QCheckBox(), self.parameters_widget)
-        self.invert_control.object().setText("Invert image")
+        self.invert_control.object().setText("Invert")
         self.invert_control.object().setCheckState(Qt.CheckState.Checked)
         self.autoupdate_control = QCheckBox(self.parameters_widget)
-        self.autoupdate_control.setText("Autoupdate")
+        self.autoupdate_control.setText("Update automatically")
         self.render_pars_to_img_control = QCheckBox(self.parameters_widget)
-        self.render_pars_to_img_control.setText("Render Parameters")
+        self.render_pars_to_img_control.setText("Print parameters on saved images")
         # new: engine
         self.engine_control = Labeled("vl", "Engine", QComboBox(), self.parameters_widget)
         self.engine_control.object().addItems([e.value for e in Engine])
         self.mode_control = Labeled("vl", "Continuous mode", QComboBox(), self.parameters_widget)
         self.mode_control.object().addItems(["count", "supersample", "ray"])
         self.mode_control.object().setEnabled(False)
-        self.compare_control = QCheckBox("Show difference between engines", self.parameters_widget)
+        self.compare_control = QCheckBox("Show difference between the engines", self.parameters_widget)
 
         # batch
-        self.batch_instructions = QLabel(T.BATCH_CREATION_INSTRUCTIONS, self.batch_widget)
+        self.batch_instructions = QLabel(
+            "Makes a projection for every combination of the values below. Empty fields use the current "
+            "parameters. Give a comma-separated list (1,2,3) or a range start:end:step.\n\n"
+            "Images are saved as PREFIX_NUMBER.png, with a summary in PREFIX_summary.txt.", self.batch_widget)
         self.batch_instructions.setWordWrap(True)
-        self.batch_compute_start = QPushButton("Go!", self.batch_widget)
+        self.batch_compute_start = QPushButton("Start Batch", self.batch_widget)
         self.batch_compute_stop = QPushButton("Stop", self.batch_widget)
         self.batch_render_parameters = QCheckBox(self.batch_widget)
-        self.batch_render_parameters.setText("render parameters")
+        self.batch_render_parameters.setText("Print parameters on images")
         self.batch_render_all_parameters = QCheckBox(self.batch_widget)
-        self.batch_render_all_parameters.setText("render all parameters")
-        self.batch_widget_parameters_layout = QVBoxLayout(self.batch_scroll_subwidget)
+        self.batch_render_all_parameters.setText("All parameters, not only the varied ones")
+        self.batch_widget_parameters_layout = self._form(self.batch_scroll_subwidget)
         self._fill_batch_values()
-        self.batch_output_name = Labeled("vl", "Output folder and prefix", QLineEdit(), self.batch_widget)
+        self.batch_output_name = Labeled("vl", "Output", QLineEdit(), self.batch_widget)
         self.batch_choose_folder = Labeled("vl", "", QPushButton(), self.batch_widget)
-        self.batch_choose_folder.object().setText("Open Folder")
-        self.batch_progress = QProgressBar(self.batch_scroll_subwidget)
+        self.batch_choose_folder.object().setText("Choose…")
+        self.batch_progress = QProgressBar(self.batch_widget)  # not in the scroll content, which is rebuilt
 
         # post processing
         self.gaussian_noise_magnitude = Labeled("hl", "Magnitude", _spin(1, 999, 50), self.pp_widget)
@@ -434,17 +437,19 @@ class MainWindow(QWidget):
 
         # status bar
         self.status_bar = QStatusBar(self)
+        self.status_bar.setSizeGripEnabled(False)
         self.status_bar_status_m = QLabel(self.status_bar)
-        self.status_bar_status_m.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.status_bar_status_p = QLabel(self.status_bar)
-        self.status_bar_status_p.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.status_bar_or = QLabel(self.status_bar)
         self.status_bar_pixs = QLabel(self.status_bar)
         self.status_bar_uco = QLabel(self.status_bar)
         self.status_bar_uc = QLabel(self.status_bar)
         self.status_bar_uco.setTextFormat(Qt.TextFormat.RichText)
-        for w in (self.status_bar_uc, self.status_bar_or, self.status_bar_pixs, self.status_bar_uco,
+        self.status_bar_uco.setToolTip("Unit cell in the slice orientation: base vectors v, w and the normal n")
+        self.float_info = QLabel(self.status_bar)
+        for w in (self.status_bar_uc, self.status_bar_or, self.status_bar_pixs, self.status_bar_uco, self.float_info,
                   self.status_bar_status_m, self.status_bar_status_p):
+            w.setContentsMargins(8, 0, 8, 0)
             self.status_bar.addPermanentWidget(w)
 
         # about, license
@@ -492,162 +497,284 @@ class MainWindow(QWidget):
 
         self._layout()
 
-    def _layout(self) -> None:  # noqa: PLR0915
-        v_spacer = [QSpacerItem(0, 0, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding) for _ in range(8)]
-        h_spacer = [QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum) for _ in range(7)]
-        main_layout = QHBoxLayout(self)
-        draw_and_status = QVBoxLayout()
-        draw_and_status.addWidget(self.draw_area)
-        float_row = QHBoxLayout()
-        float_row.addWidget(self.button_float)
-        float_row.addWidget(self.float_info, 1)
-        draw_and_status.addLayout(float_row)
-        draw_and_status.addWidget(self.status_bar)
-        main_layout.addWidget(self.controls)
-        main_layout.addLayout(draw_and_status)
+    # ---------------------------------------------------------------- layout (macOS inspector style)
+    @staticmethod
+    def _form(parent: QWidget | None = None) -> QFormLayout:
+        """Labels trailing-aligned beside their controls, as in macOS inspectors and settings."""
+        f = QFormLayout(parent) if parent is not None else QFormLayout()
+        f.setLabelAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        f.setFormAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        f.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint)
+        f.setRowWrapPolicy(QFormLayout.RowWrapPolicy.DontWrapRows)
+        f.setHorizontalSpacing(8)
+        f.setVerticalSpacing(6)
+        return f
 
-        # batch tab
+    @staticmethod
+    def _header(text: str) -> QLabel:
+        lab = QLabel(text)
+        f = lab.font()
+        f.setBold(True)
+        lab.setFont(f)
+        lab.setContentsMargins(0, 12, 0, 2)
+        return lab
+
+    @staticmethod
+    def _row(form: QFormLayout, labeled: Labeled, text: str | None = None) -> None:
+        lbl = labeled.label()
+        lbl.setText((text if text is not None else lbl.text().strip()) + ":")
+        form.addRow(lbl, labeled.object())
+
+    @staticmethod
+    def _hbox(*items, stretch: bool = True) -> QHBoxLayout:
+        h = QHBoxLayout()
+        h.setSpacing(6)
+        for it in items:
+            if isinstance(it, str):
+                h.addWidget(QLabel(it))
+            else:
+                h.addWidget(it)
+        if stretch:
+            h.addStretch(1)
+        return h
+
+    @staticmethod
+    def _scrolled(content: QWidget) -> QScrollArea:
+        area = QScrollArea()
+        area.setWidget(content)
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        return area
+
+    def _layout(self) -> None:  # noqa: PLR0915
+        # widgets that toolbar actions and menus replace, kept for scripting
+        for w in (self.button_render, self.button_save, self.button_save_both, self.button_read_pars,
+                  self.button_write_pars, self.autoupdate_control):
+            w.hide()
+        for lab in (self.channel_prop_control, self.x_points_control, self.z_points_control, self.invert_control,
+                    self.batch_choose_folder, self.batch_output_name):
+            lab.label().hide()
+        for spin in (self.x_points_control, self.z_points_control):
+            spin.object().setMinimumWidth(80)
+
+        # ---- Parameters
+        page = QWidget()
+        pw = QVBoxLayout(page)
+        pw.setContentsMargins(14, 4, 14, 14)
+        pw.addWidget(self._header("Structure"))
+        f = self._form()
+        self._row(f, self.surface_type_control, "Surface")
+        self._row(f, self.uc_size_control_a, "Cell scale (xy)")
+        self._row(f, self.uc_size_control_c, "Cell scale (z)")
+        self.level_par_type.label().setText("Control:")
+        f.addRow(self.level_par_type.label(), self._hbox(self.level_par_type.object(),
+                                                         self.channel_prop_control.object()))
+        pw.addLayout(f)
+
+        pw.addWidget(self._header("Slice"))
+        top = QHBoxLayout()
+        f = self._form()
+        self._row(f, self.slice_thickness_control, "Thickness")
+        self._row(f, self.slice_height_control, "Height")
+        self._row(f, self.slice_width_control, "Width")
+        self._row(f, self.slice_position_control, "Position")
+        f.addRow("", self.button_set_to_uc_dim)
+        top.addLayout(f)
+        top.addStretch(1)
+        orient = QVBoxLayout()
+        hkl = QHBoxLayout()
+        hkl.setSpacing(4)
+        for c in (self.miller_h_control, self.miller_k_control, self.miller_l_control):
+            c.label().setText(c.label().text().strip())
+            c.object().setMinimumWidth(52)
+            hkl.addWidget(c.label())
+            hkl.addWidget(c.object())
+        orient.addWidget(QLabel("Orientation (h k l):"))
+        orient.addLayout(hkl)
+        self.orientation_visualisation.setFixedSize(130, 130)
+        orient.addWidget(self.orientation_visualisation, 0, Qt.AlignmentFlag.AlignHCenter)
+        top.addLayout(orient)
+        pw.addLayout(top)
+        pw.addWidget(self.draw_uc_control)
+
+        pw.addWidget(self._header("Membranes and Channels"))
+        self.layer_stack.title.hide()  # the section header names it
+        self.layer_stack.setToolTip(self.layer_stack.title.toolTip())
+        pw.addWidget(self.layer_stack)
+
+        pw.addWidget(self._header("Image"))
+        f = self._form()
+        f.addRow("Resolution (x × z):", self._hbox(self.x_points_control.object(), "×",
+                                                   self.z_points_control.object()))
+        self._row(f, self.image_scaling_control, "Scaling")
+        f.addRow("", self.invert_control.object())
+        f.addRow("", self.render_pars_to_img_control)
+        pw.addLayout(f)
+
+        pw.addWidget(self._header("Engine"))
+        f = self._form()
+        self._row(f, self.engine_control, "Engine")
+        self._row(f, self.mode_control, "Continuous mode")
+        f.addRow("", self.compare_control)
+        pw.addLayout(f)
+        pw.addStretch(1)
+        self._replace_tab(self.parameters_widget, page)
+
+        # ---- Measure
+        mw = QVBoxLayout(self.measurement_widget)
+        mw.setContentsMargins(14, 4, 14, 14)
+        for labeled, pix in ((self.measurements_uc, self.measurements_pixinfo_uc),
+                             (self.measurements_slice, self.measurements_pixinfo_slice)):
+            labeled.label().setText(labeled.label().text())
+            hfont = labeled.label().font()
+            hfont.setBold(True)
+            labeled.label().setFont(hfont)
+            labeled.label().setContentsMargins(0, 12, 0, 2)
+            mw.addWidget(labeled.label())
+            t = labeled.object()
+            t.setAlternatingRowColors(True)
+            t.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+            mw.addWidget(t)
+            row = QHBoxLayout()
+            for info in pix:
+                row.addWidget(info)
+            row.addStretch(1)
+            mw.addLayout(row)
+        mw.addSpacing(10)
+        f = self._form()
+        f.addRow("Measure:", self.measurement_object)
+        f.addRow("", self._hbox(self.button_measure_vol, self.button_measure_area, self.button_measure_percthres))
+        mw.addLayout(f)
+        mw.addStretch(1)
+
+        # ---- Batch
         bw = QVBoxLayout(self.batch_widget)
-        buttons = QHBoxLayout()
-        for w in (self.batch_render_parameters, self.batch_render_all_parameters, self.batch_compute_stop,
-                  self.batch_compute_start):
-            buttons.addWidget(w)
-        out = QHBoxLayout()
-        out.addLayout(self.batch_output_name.layout())
-        out.addLayout(self.batch_choose_folder.layout())
+        bw.setContentsMargins(14, 8, 14, 14)
+        self.batch_instructions.setAttribute(Qt.WidgetAttribute.WA_MacSmallSize)
+        self.batch_instructions.setForegroundRole(QPalette.ColorRole.PlaceholderText)
+        bw.addWidget(self.batch_instructions)
+        f = self._form()
+        self.batch_output_name.object().setPlaceholderText("folder/prefix")
+        self.batch_output_name.object().setMinimumWidth(220)
+        f.addRow("Output:", self._hbox(self.batch_output_name.object(), self.batch_choose_folder.object(),
+                                       stretch=False))
+        bw.addLayout(f)
         self.batch_scroll_area.setWidget(self.batch_scroll_subwidget)
         self.batch_scroll_area.setWidgetResizable(True)
-        bw.addWidget(self.batch_instructions)
-        bw.addLayout(out)
-        bw.addWidget(self.batch_scroll_area)
-        bw.addLayout(buttons)
+        bw.addWidget(self.batch_scroll_area, 1)
+        bw.addWidget(self.batch_render_parameters)
+        bw.addWidget(self.batch_render_all_parameters)
         bw.addWidget(self.batch_progress)
+        bw.addLayout(self._hbox(self.batch_compute_stop, self.batch_compute_start, stretch=False))
+        self.batch_compute_start.setDefault(True)
 
-        # post processing tab
-        pp = QVBoxLayout(self.pp_widget)
-        for act, line_parent, items in (
-                (self.gaussian_noise_activate, self.pp_widget, [self.gaussian_noise_magnitude]),
-                (self.gaussian_blur_activate, self.pp_widget, [self.gaussian_blur_kernelsize]),
-                (self.grains_activate, self.pp_widget,
-                 [self.grains_gsize_c, self.grains_gsize_s, self.grains_gnumber_c, self.grains_gnumber_s,
-                  self.grains_magnitude, self.grains_kernelsize, self.grains_mix])):
-            lab = QHBoxLayout()
-            lab.addWidget(act)
-            lab.addWidget(_hline(line_parent))
-            pp.addLayout(lab)
-            row = QHBoxLayout()
+        # ---- Effects (applied to the image, in this order)
+        ew = QVBoxLayout(self.pp_widget)
+        ew.setContentsMargins(14, 4, 14, 14)
+        for act, items in ((self.gaussian_blur_activate, [self.gaussian_blur_kernelsize]),
+                           (self.grains_activate, [self.grains_gsize_c, self.grains_gsize_s, self.grains_gnumber_c,
+                                                   self.grains_gnumber_s, self.grains_magnitude,
+                                                   self.grains_kernelsize, self.grains_mix]),
+                           (self.gaussian_noise_activate, [self.gaussian_noise_magnitude])):
+            fnt = act.font()
+            fnt.setBold(True)
+            act.setFont(fnt)
+            act.setContentsMargins(0, 12, 0, 2)
+            ew.addSpacing(8)
+            ew.addWidget(act)
+            f = self._form()
             for it in items:
-                row.addLayout(it.layout())
-            pp.addLayout(row)
-        pp.addItem(v_spacer[7])
+                self._row(f, it)
+                it.object().setMinimumWidth(80)
+            ew.addLayout(f)
+        ew.addStretch(1)
 
-        # measurement tab
-        mw = QVBoxLayout(self.measurement_widget)
-        mb = QHBoxLayout()
-        for widget in (self.measurement_object, self.button_measure_vol, self.button_measure_area,
-                       self.button_measure_percthres):
-            mb.addWidget(widget)
-        mw.addLayout(self.measurements_uc.layout())
-        row = QHBoxLayout()
-        for pix in self.measurements_pixinfo_uc:
-            row.addWidget(pix)
-        mw.addLayout(row)
-        mw.addLayout(self.measurements_slice.layout())
-        row = QHBoxLayout()
-        for pix in self.measurements_pixinfo_slice:
-            row.addWidget(pix)
-        mw.addLayout(row)
-        mw.addLayout(mb)
-
-        # export tab
-        sw = QVBoxLayout(self.save_widget)
-        sw.addLayout(self.path_prefix_control.layout())
-        sw.addWidget(self.choose_path_prefix)
-        sw.addItem(v_spacer[0])
-        for w in (self.save_grid_control, self.save_surface_points_control, self.save_network_control,
+        # ---- Export
+        xw = QVBoxLayout(self.save_widget)
+        xw.setContentsMargins(14, 4, 14, 14)
+        xw.addWidget(self._header("Text Files (exact engine)"))
+        f = self._form()
+        self.path_prefix_control.object().setMinimumWidth(220)
+        self.path_prefix_control.object().setPlaceholderText("structure")
+        f.addRow("Location and prefix:", self._hbox(self.path_prefix_control.object(), self.choose_path_prefix,
+                                                    stretch=False))
+        self.path_prefix_control.label().hide()
+        for b in (self.save_grid_control, self.save_surface_points_control, self.save_network_control,
                   self.save_width_control, self.save_mrct_control):
-            sw.addWidget(w)
-        sw.addWidget(_hline(self.save_widget))
+            f.addRow("", b)
+        xw.addLayout(f)
+        xw.addWidget(self._header("3D Model (continuous engine)"))
+        f = self._form()
         for it in (self.model_voxel, self.model_smooth, self.model_keep, self.model_min_piece):
-            sw.addLayout(it.layout())
-        sw.addWidget(self.model_surface)
-        sw.addWidget(self.save_model_control)
+            self._row(f, it)
+        f.addRow("", self.model_surface)
+        f.addRow("", self.save_model_control)
+        xw.addLayout(f)
+        xw.addStretch(1)
 
-        # parameters tab
-        structure = QHBoxLayout()
-        for it in (self.surface_type_control, self.uc_size_control_a, self.uc_size_control_c):
-            structure.addLayout(it.layout())
-        level = QHBoxLayout()
-        level.addLayout(self.level_par_type.layout())
-        level.addLayout(self.channel_prop_control.layout())
-        level.addItem(h_spacer[0])
-        resolution = QHBoxLayout()
-        for it in (self.x_points_control, self.z_points_control, self.image_scaling_control, self.invert_control):
-            resolution.addLayout(it.layout())
-        engine = QHBoxLayout()
-        engine.addLayout(self.engine_control.layout())
-        engine.addLayout(self.mode_control.layout())
-        engine.addWidget(self.compare_control)
-        slice_settings = QHBoxLayout()
-        slice_settings.addItem(h_spacer[1])
-        dims = QVBoxLayout()
-        for it in (self.slice_thickness_control, self.slice_height_control, self.slice_width_control,
-                   self.slice_position_control):
-            dims.addLayout(it.layout())
-        slice_settings.addLayout(dims)
-        auto_uc = QVBoxLayout()
-        auto_uc.addWidget(self.button_set_to_uc_dim)
-        auto_uc.addWidget(self.draw_uc_control)
-        slice_settings.addLayout(auto_uc)
-        slice_settings.addItem(h_spacer[2])
-        orient = QVBoxLayout()
-        for it in (self.miller_h_control, self.miller_k_control, self.miller_l_control):
-            orient.addLayout(it.layout())
-        orient.addItem(v_spacer[1])
-        slice_settings.addLayout(orient)
-        slice_settings.addItem(h_spacer[3])
-        slice_settings.addWidget(self.orientation_visualisation)
-        slice_settings.addItem(h_spacer[4])
-        pw = QVBoxLayout(self.parameters_widget)
-        half = SPACE_BETWEEN_ITEMS // 2
-        pw.addLayout(structure)
-        pw.addLayout(level)
-        pw.addItem(v_spacer[2])
-        pw.insertSpacing(-1, half)
-        pw.addWidget(_hline(self.parameters_widget))
-        pw.insertSpacing(-1, half)
-        pw.addLayout(slice_settings)
-        pw.addItem(v_spacer[3])
-        pw.insertSpacing(-1, half)
-        pw.addWidget(_hline(self.parameters_widget))
-        pw.insertSpacing(-1, half)
-        pw.addWidget(self.layer_stack)
-        pw.addItem(v_spacer[4])
-        pw.insertSpacing(-1, half)
-        pw.addWidget(_hline(self.parameters_widget))
-        pw.insertSpacing(-1, half)
-        pw.addLayout(resolution)
-        pw.addLayout(engine)
-        pw.addItem(v_spacer[5])
-        pw.insertSpacing(-1, SPACE_BETWEEN_ITEMS)
-        buttons_layout = QHBoxLayout()
-        proj = QVBoxLayout()
-        for w in (self.button_render, self.autoupdate_control, self.render_pars_to_img_control):
-            proj.addWidget(w)
-        savewrite = QVBoxLayout()
-        for w in (self.button_read_pars, self.button_write_pars, self.button_save, self.button_save_both):
-            savewrite.addWidget(w)
-        buttons_layout.addLayout(savewrite)
-        buttons_layout.addItem(h_spacer[6])
-        buttons_layout.addLayout(proj)
-        pw.addLayout(buttons_layout)
-
+        # ---- About and licences (Help menu)
         aw = QVBoxLayout(self.about_widget)
         aw.addWidget(self.about_us)
-        aw.addItem(v_spacer[6])
+        aw.addSpacing(12)
         aw.addWidget(self.refs_ack)
         lw = QVBoxLayout(self.license_widget)
         lw.addWidget(self.licenses)
+
+        # ---- window: canvas | inspector, status bar
+        self.canvas = QWidget()
+        cl = QVBoxLayout(self.canvas)
+        cl.setContentsMargins(16, 16, 16, 16)
+        cl.addWidget(self.draw_area)
+        self.canvas.setAutoFillBackground(True)
+        self.controls.setMinimumWidth(440)
+        split = QSplitter(Qt.Orientation.Horizontal)
+        split.addWidget(self.canvas)
+        split.addWidget(self.controls)
+        split.setStretchFactor(0, 1)
+        split.setStretchFactor(1, 0)
+        split.setCollapsible(0, False)
+        split.setCollapsible(1, False)
+        self.splitter = split
+        self.setCentralWidget(split)
+        self.setStatusBar(self.status_bar)
+        for item in (self.status_bar_uc, self.status_bar_or, self.status_bar_pixs, self.status_bar_uco,
+                     self.float_info, self.status_bar_status_m, self.status_bar_status_p):
+            item.setAttribute(Qt.WidgetAttribute.WA_MacSmallSize)
+        self._apply_canvas_colour()
+        self.resize(1320, 860)
+
+    @staticmethod
+    def _fit_table(t: QTableWidget) -> None:
+        """Tall enough for its rows, no empty area below them."""
+        t.resizeRowsToContents()
+        rows = sum(t.rowHeight(r) for r in range(t.rowCount()))
+        t.setFixedHeight(rows + t.horizontalHeader().sizeHint().height() + 2 * t.frameWidth() + 2)
+
+    def _replace_tab(self, old: QWidget, content: QWidget) -> None:
+        """Puts ``content`` (in a scroll area) where ``old`` is; ``old`` stays as the tab's identity."""
+        i = self.controls.indexOf(old)
+        lay = QVBoxLayout(old)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(self._scrolled(content))
+        self.controls.setCurrentIndex(max(i, 0))
+
+    def _apply_canvas_colour(self) -> None:
+        """A neutral backdrop for the image, a step darker than the window, as in Preview."""
+        base = self.palette().color(QPalette.ColorRole.Window)
+        dark = base.lightness() < 128
+        canvas = base.darker(140) if dark else base.darker(108)
+        pal = self.canvas.palette()
+        pal.setColor(QPalette.ColorRole.Window, canvas)
+        self.canvas.setPalette(pal)
+        self.draw_area.setForegroundRole(QPalette.ColorRole.PlaceholderText)
+
+    def changeEvent(self, event) -> None:  # noqa: N802 - Qt API
+        super().changeEvent(event)
+        if event.type() in (QEvent.Type.PaletteChange, QEvent.Type.ApplicationPaletteChange) and hasattr(
+                self, "canvas"):
+            self._apply_canvas_colour()
+            self._refresh_icons()
 
     def _fill_batch_values(self) -> None:
         current = self.level_par_type.object().currentText()
@@ -655,8 +782,9 @@ class MainWindow(QWidget):
             if name in (PARAMETER_NAMES_HR[3], PARAMETER_NAMES_HR[4]) and name != current:
                 continue
             lab = Labeled("vl", name, QLineEdit(), self.batch_scroll_subwidget)
+            lab.object().setPlaceholderText("current value")
             self.batch_values.append(lab)
-            self.batch_widget_parameters_layout.addLayout(lab.layout())
+            self.batch_widget_parameters_layout.addRow(lab.label(), lab.object())
 
     def update_batch_parameters_gui(self) -> None:
         old = self.batch_scroll_area.takeWidget()
@@ -666,7 +794,7 @@ class MainWindow(QWidget):
         self.batch_scroll_subwidget = QWidget()
         self.batch_scroll_subwidget.setMinimumWidth(350)
         self.batch_scroll_subwidget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.batch_widget_parameters_layout = QVBoxLayout(self.batch_scroll_subwidget)
+        self.batch_widget_parameters_layout = self._form(self.batch_scroll_subwidget)
         self._fill_batch_values()
         self.batch_scroll_area.setWidget(self.batch_scroll_subwidget)
 
@@ -734,7 +862,8 @@ class MainWindow(QWidget):
         for sb in (self.gaussian_noise_magnitude, self.gaussian_blur_kernelsize, self.grains_gnumber_c,
                    self.grains_gnumber_s, self.grains_gsize_c, self.grains_gsize_s, self.grains_magnitude,
                    self.grains_mix, self.grains_kernelsize):
-            sb.object().editingFinished.connect(self.update_view)
+            sb.object().setKeyboardTracking(False)
+            sb.object().valueChanged.connect(self.update_view)
         self.button_render.clicked.connect(self.compute_projection)
         self.button_save.clicked.connect(lambda: self.save_image_to_file())
         self.button_save_both.clicked.connect(lambda: self.save_image_and_parameters())
@@ -744,7 +873,6 @@ class MainWindow(QWidget):
         self.button_read_pars.clicked.connect(lambda: self.read_parameters())
         self.button_write_pars.clicked.connect(lambda: self.write_parameters())
         self.layer_stack.changed.connect(self.change_layers)
-        self.button_float.clicked.connect(self.toggle_floating)
         self.projection_changed.connect(self.update_view)
         self.parameter_changed.connect(self.update_gui_from_sp)
         self.geometry_changed.connect(self.update_geometry)
@@ -787,16 +915,17 @@ class MainWindow(QWidget):
 
         std = QKeySequence.StandardKey
         file = self.menu_bar.addMenu("File")
-        act(file, "Open Parameters…", lambda: self.read_parameters(), std.Open)
+        self.act_open = act(file, "Open Parameters…", lambda: self.read_parameters(), std.Open)
         file.addSeparator()
-        act(file, "Save Image…", lambda: self.save_image_to_file(), std.Save)
-        act(file, "Save Image + Parameters…", lambda: self.save_image_and_parameters(), "Ctrl+Shift+S")
+        self.act_save = act(file, "Save Image…", lambda: self.save_image_to_file(), std.Save)
+        self.act_save_both = act(file, "Save Image + Parameters…", lambda: self.save_image_and_parameters(),
+                                 "Ctrl+Shift+S")
         act(file, "Save Parameters…", lambda: self.write_parameters(), "Ctrl+Alt+S")
-        act(file, "Export 3D Model…", lambda: self.save_model(), "Ctrl+E")
+        self.act_model = act(file, "Export 3D Model…", lambda: self.save_model(), "Ctrl+E")
         file.addSeparator()
         act(file, "Close Window", self.close, std.Close)
         view = self.menu_bar.addMenu("Projection")
-        act(view, "Compute Projection", self.compute_projection, "Ctrl+R")
+        self.act_compute = act(view, "Compute Projection", self.compute_projection, "Ctrl+R")
         self.act_autoupdate = act(view, "Update Automatically", lambda on: self.autoupdate_control.setChecked(on),
                                   checkable=True)
         self.autoupdate_control.toggled.connect(self.act_autoupdate.setChecked)
@@ -815,13 +944,67 @@ class MainWindow(QWidget):
         self._sync_float_actions()
         help_ = self.menu_bar.addMenu("Help")
         act(help_, "About SPIRE", self.show_about, role=QAction.MenuRole.AboutRole)
-        act(help_, "Licenses", lambda: self.controls.setCurrentWidget(self.license_widget))
+        act(help_, "Licenses", self.show_licenses)
+        self.set_up_toolbar()
+
+    def set_up_toolbar(self) -> None:
+        """The unified title bar and toolbar of a macOS document window."""
+        tb = QToolBar("Toolbar", self)
+        tb.setObjectName("main_toolbar")
+        tb.setMovable(False)
+        tb.setFloatable(False)
+        tb.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+        tb.setIconSize(QSize(22, 22))
+        self.toolbar = tb
+        for a, text in ((self.act_open, "Open"), (self.act_save, "Save Image"),
+                        (self.act_save_both, "Image + Params"), (self.act_model, "3D Model"),
+                        (self.act_compute, "Compute"), (self.act_autoupdate, "Auto Update"),
+                        (self.act_float, "Float")):
+            a.setIconText(text)
+        tb.addAction(self.act_open)
+        tb.addAction(self.act_save)
+        tb.addAction(self.act_save_both)
+        tb.addAction(self.act_model)
+        spacer = QWidget(tb)
+        spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        tb.addWidget(spacer)
+        tb.addAction(self.act_compute)
+        tb.addAction(self.act_autoupdate)
+        tb.addAction(self.act_float)
+        self.act_compute.setToolTip("Compute the projection (⌘R)")
+        self.act_autoupdate.setToolTip("Recompute the projection whenever a parameter changes")
+        self.act_float.setToolTip("Show the projection in its own window, to place over other apps (⇧⌘F)")
+        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
+        self.setUnifiedTitleAndToolBarOnMac(True)
+        self._refresh_icons()
+
+    def _refresh_icons(self) -> None:
+        if not hasattr(self, "toolbar"):
+            return
+        c = self.palette().color(QPalette.ColorRole.WindowText)
+        for a, name in ((self.act_open, "open"), (self.act_save, "save"), (self.act_save_both, "save-both"),
+                        (self.act_model, "model"), (self.act_compute, "compute"), (self.act_autoupdate, "auto"),
+                        (self.act_float, "float")):
+            a.setIcon(symbol(name, QColor(c)))
 
     def show_about(self) -> None:
         if self.interactive:
-            QMessageBox.about(self, "About SPIRE", self.about_us.text())
-        else:
-            self.controls.setCurrentWidget(self.about_widget)
+            box = QMessageBox(self)
+            box.setWindowTitle("About SPIRE")
+            box.setIconPixmap(self.windowIcon().pixmap(96, 96))
+            box.setTextFormat(Qt.TextFormat.RichText)
+            box.setText(self.about_us.text() + "<br/><br/><small>" + self.refs_ack.text() + "</small>")
+            box.exec()
+
+    def show_licenses(self) -> None:
+        if not hasattr(self, "licenses_dialog"):
+            self.licenses_dialog = QDialog(self)
+            self.licenses_dialog.setWindowTitle("Licenses")
+            self.license_widget.setParent(self.licenses_dialog)
+            QVBoxLayout(self.licenses_dialog).addWidget(self.license_widget)
+            self.licenses_dialog.resize(720, 640)
+        if self.interactive:
+            self.licenses_dialog.show()
 
     # ---------------------------------------------------------------- model (sp_qt)
     def output_message(self, msg: str, type_: int = 1) -> None:
@@ -962,12 +1145,14 @@ class MainWindow(QWidget):
             self.compute_projection()
 
     def change_autoupdate(self, state: int) -> None:
+        if self.interactive:
+            self.settings.setValue("autoupdate", bool(state))
         if state:
             self.parameter_changed.connect(self.request_compute_projection)
-            self.output_message("Actiavted autoupdate")
+            self.output_message("Updates automatically")
         else:
             self.parameter_changed.disconnect(self.request_compute_projection)
-            self.output_message("Deactiavted autoupdate")
+            self.output_message("Automatic updates off")
 
     def displayed_projection(self) -> np.ndarray | None:
         if self.result is None:
@@ -1030,7 +1215,6 @@ class MainWindow(QWidget):
             self.draw_area.clear()
             self.draw_area.setText("The projection is in its own window.\n\nDrag it to move, drag its edges to "
                                    "resize, hover it for blending and opacity, right-click for more.")
-            self.button_float.setText("Return to This Window")
             self._sync_float_actions()
             f.show()
             f.raise_()
@@ -1041,7 +1225,6 @@ class MainWindow(QWidget):
         if f is not None:
             f.hide()
             f.deleteLater()
-        self.button_float.setText("Float in Own Window")
         self.float_info.setText("")
         self.draw_area.setText("")
         self._sync_float_actions()
@@ -1104,36 +1287,33 @@ class MainWindow(QWidget):
         self.orientation_visualisation.load(QByteArray(section_visualization(p, self.gs).encode()))
 
     def update_stats(self) -> None:
+        import math
+
         g = self.geometry_
         uc = g.uc_dim_in_orientation
         d = ostream_double
         gs = self.gs
-        self.status_bar_uco.setText(
-            "UC in orientation<br/>"
-            f"<font color=\"{gs.g_color_b1}\">v:  {d(uc[0])}</font><br/>"
-            f"<font color=\"{gs.g_color_b2}\">w:  {d(uc[1])}</font><br/>"
-            f"<font color=\"{gs.g_color_n}\">n:  {d(uc[2])}</font><br/>")
-        self.status_bar_pixs.setText(
-            "Resolution (pixel size)\n"
-            f"X: {g.n_points_x:>5} ({d(g.dx, 2)})\n"
-            f"Y: {g.n_points_y:>5} ({d(g.dy, 2)})\n"
-            f"Z: {g.n_points_z:>5} ({d(g.dz, 2)})\n")
         a = g.cell.a
-        self.status_bar_uc.setText(f"Unitcell [001]\nX: {d(a[0])}\nY: {d(a[1])}\nZ: {d(a[2])}\n")
-        self.status_bar_or.setText(f"Orientation     \nPhi={d(g.phi):>5}\nTheta={d(g.theta):>5}\n")
+        self.status_bar_uc.setText(f"Cell {d(a[0])} × {d(a[1])} × {d(a[2])}")
+        self.status_bar_or.setText(f"φ {math.degrees(g.phi):.4g}°   θ {math.degrees(g.theta):.4g}°")
+        self.status_bar_pixs.setText(f"{g.n_points_x} × {g.n_points_y} × {g.n_points_z} voxels "
+                                     f"({d(g.dx, 2)} × {d(g.dy, 2)} × {d(g.dz, 2)})")
+        self.status_bar_uco.setText(
+            f"<span style='color:{gs.g_color_b1}'>v {d(uc[0])}</span>&nbsp;&nbsp;"
+            f"<span style='color:{gs.g_color_b2}'>w {d(uc[1])}</span>&nbsp;&nbsp;"
+            f"<span style='color:{gs.g_color_n}'>n {d(uc[2])}</span>")
 
     def set_state(self, what: int, state: int) -> None:
         if what == 0:
-            text, display = "Projection\n\n", self.status_bar_status_p
+            name, display = "Projection", self.status_bar_status_p
             self.sp_state = state
         else:
-            text, display = "Measurement:\n\n", self.status_bar_status_m
+            name, display = "Measurement", self.status_bar_status_m
             self.sp_stat_state = state
         dot, word = ("#34c759", "Ready") if state == 0 else ("#ff9f0a", "Busy")  # macOS system green / orange
-        display.setTextFormat(Qt.TextFormat.PlainText)
-        display.setText(text + word)
-        display.setToolTip(text.strip() + " " + word.lower())
-        display.setStyleSheet(f"QLabel {{ border-left: 4px solid {dot}; padding-left: 6px; }}")
+        display.setTextFormat(Qt.TextFormat.RichText)
+        display.setText(f"<span style='color:{dot}'>●</span> {name}")
+        display.setToolTip(f"{name}: {word}")
 
     def set_parameter(self) -> None:
         s = self.sender()
@@ -1166,12 +1346,15 @@ class MainWindow(QWidget):
 
     def change_surface_par_type(self, index: int) -> None:
         sb = self.channel_prop_control.object()
-        if index == 0:
-            sb.setRange(0, 1)
-            sb.setValue(self.p.channel_vol_prop)
-        elif index == 1:
-            sb.setRange(-10, 10)
-            sb.setValue(self.p.surface_level)
+        with QSignalBlocker(sb):
+            if index == 0:
+                sb.setRange(0, 1)
+                sb.setSingleStep(0.01)
+                sb.setValue(self.p.channel_vol_prop)
+            elif index == 1:
+                sb.setRange(-10, 10)
+                sb.setSingleStep(0.05)
+                sb.setValue(self.p.surface_level)
         self.update_batch_parameters_gui()
 
     # ---------------------------------------------------------------- membranes, fills
@@ -1197,6 +1380,7 @@ class MainWindow(QWidget):
                     item.setFlags(Qt.ItemFlag.ItemIsEnabled)
                     display.setItem(r, c, item)
             display.setVerticalHeaderLabels(labels)
+            self._fit_table(display)
 
     def _measurement_buttons(self, on: bool) -> None:
         for b in (self.button_measure_vol, self.button_measure_area, self.button_measure_percthres):
@@ -1223,7 +1407,7 @@ class MainWindow(QWidget):
 
     def measure_area(self) -> None:
         if self.engine() == Engine.EXACT.value and self.interactive and not _have_cgal():
-            QMessageBox.warning(self, "Area mesaurement",
+            QMessageBox.warning(self, "Area Measurement",
                                 "You are not using CGAL to compute membrane surface area. Please note that the "
                                 "implementation used instead is only a crude approximation and may vary "
                                 "significantly from the real values!")
@@ -1419,15 +1603,15 @@ class MainWindow(QWidget):
         types: list[float] = []
         for lab in self.batch_values:
             ed = lab.object()
-            ed.setStyleSheet("QLineEdit { background: rgb(255, 255, 255); }")
+            ed.setStyleSheet("")
             if lab.label().text() == PARAMETER_NAMES_HR[0]:
                 types = self.check_struct_type_string_consistency(ed.text())
                 if ed.text() != "" and not types:
                     all_valid = False
-                    ed.setStyleSheet("QLineEdit { background: rgb(255, 0, 0); }")
+                    ed.setStyleSheet(INVALID_FIELD)
             elif not self.check_batch_string_consistency(ed.text()):
                 all_valid = False
-                ed.setStyleSheet("QLineEdit { background: rgb(255, 0, 0); }")
+                ed.setStyleSheet(INVALID_FIELD)
         if not all_valid:
             if self.interactive:
                 QMessageBox.critical(self, "Invalid parameters", "Some parameter inputs are invalid\n"
