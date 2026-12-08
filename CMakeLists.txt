@@ -1,6 +1,12 @@
 cmake_minimum_required (VERSION 2.6.4)
 project (SPIRE)
-set (CMAKE_CXX_STANDARD 11) # needed for Mac OS X
+# C++11 is the minimum; pass -DCMAKE_CXX_STANDARD=17 when building against CGAL >= 6
+if(NOT DEFINED CMAKE_CXX_STANDARD)
+  set (CMAKE_CXX_STANDARD 11) # needed for Mac OS X
+endif()
+
+# version shown in the macOS bundle (Info.plist)
+set(SPIRE_VERSION "1.0.0" CACHE STRING "Version string for the macOS app bundle")
 
 #add an option to build the gui or only terminal appliaction
 option(BUILD_QT_GUI "Builds the GUI (QT) instead of terminal interface" ON)
@@ -25,6 +31,18 @@ SET(SRC_IML ${IML_DIR}/nullspace.c ${IML_DIR}/basisop.c ${IML_DIR}/certsolve.c $
 
 include_directories(./ext_libs/iml-1.0.5/src)
 
+# GMP may live outside the default search path (e.g. Homebrew on Apple Silicon)
+find_path(GMP_INCLUDE_DIR gmp.h)
+if(GMP_INCLUDE_DIR)
+  include_directories(${GMP_INCLUDE_DIR})
+endif()
+
+# IML expects an autotools-generated config.h; provide a minimal one so the
+# C sources include the standard headers (required by Apple clang / GCC 14+)
+set_source_files_properties(${SRC_IML} PROPERTIES
+  COMPILE_DEFINITIONS HAVE_CONFIG_H=1
+  INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/iml_config)
+
 if(BUILD_QT_GUI)
   #build the gui, bring in all necessary libraries
 
@@ -32,14 +50,32 @@ if(BUILD_QT_GUI)
   set(CMAKE_AUTORCC ON)
   set(CMAKE_AUTOUIC ON)
 
-  add_executable(SPIRE ${SRC_BASE} ${SRC_QT_GUI} ${SRC_IML} resources.qrc)
+  if(APPLE)
+    # build a proper SPIRE.app bundle with icon and default config
+    set(SPIRE_ICNS ${CMAKE_CURRENT_SOURCE_DIR}/resources/icon/SPIRE.icns)
+    set(SPIRE_CONF ${CMAKE_CURRENT_SOURCE_DIR}/global_settings.conf)
+    set_source_files_properties(${SPIRE_ICNS} ${SPIRE_CONF} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    add_executable(SPIRE MACOSX_BUNDLE ${SRC_BASE} ${SRC_QT_GUI} ${SRC_IML} resources.qrc ${SPIRE_ICNS} ${SPIRE_CONF})
+    set_target_properties(SPIRE PROPERTIES
+      MACOSX_BUNDLE_BUNDLE_NAME "SPIRE"
+      MACOSX_BUNDLE_GUI_IDENTIFIER "de.uni-potsdam.spire"
+      MACOSX_BUNDLE_ICON_FILE "SPIRE.icns"
+      MACOSX_BUNDLE_BUNDLE_VERSION "${SPIRE_VERSION}"
+      MACOSX_BUNDLE_SHORT_VERSION_STRING "${SPIRE_VERSION}"
+      MACOSX_BUNDLE_COPYRIGHT "Copyright (C) 2021 Tobias Hain, GPLv3")
+  else()
+    add_executable(SPIRE ${SRC_BASE} ${SRC_QT_GUI} ${SRC_IML} resources.qrc)
+  endif()
 
   find_package(Qt5 COMPONENTS Widgets Gui Svg REQUIRED)
   find_library(gmp gmp)
 
-  SET(BLA_VENDOR OpenBLAS)
-  find_package(BLAS)  
-  target_link_libraries(SPIRE BLAS::BLAS gmp)
+  # BLAS vendor can be overridden, e.g. -DBLA_VENDOR=Apple for Accelerate on macOS
+  if(NOT BLA_VENDOR)
+    SET(BLA_VENDOR OpenBLAS)
+  endif()
+  find_package(BLAS REQUIRED)
+  target_link_libraries(SPIRE BLAS::BLAS ${gmp})
 
 
   #check if we have CGAL
@@ -66,7 +102,7 @@ if(BUILD_COMPUTE_CHANNEL_PROPORTIONS)
 
   find_library(gmp gmp)
   find_package(BLAS)    
-  target_link_libraries(SPIRE_get_channel_proportions  BLAS::BLAS gmp)  
+  target_link_libraries(SPIRE_get_channel_proportions  BLAS::BLAS ${gmp})  
 endif(BUILD_COMPUTE_CHANNEL_PROPORTIONS)
 
 
@@ -78,7 +114,7 @@ if( BUILD_BATCH_TOOL )
   find_package(BLAS)  
   find_package(CGAL REQUIRED)
   find_package(PNG REQUIRED)
-  target_link_libraries(SPIRE_batch_tool BLAS::BLAS gmp)  
+  target_link_libraries(SPIRE_batch_tool BLAS::BLAS ${gmp})  
 
   if( PNG_FOUND )
     add_compile_definitions(HAVE_PNG)

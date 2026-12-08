@@ -16,6 +16,8 @@
  */
 
 #include <QApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <ctime>
 #include "qt_gui.hpp"
 #include "global_settings.hpp"
@@ -28,7 +30,24 @@ int main( int argc, char *argv[]){
 		       
   app.setWindowIcon(QIcon(":/resources/icon/icon.ico"));
 
-  global_settings gs ( "global_settings.conf" );
+  std::string settings_file = "global_settings.conf";
+
+#ifdef __APPLE__
+  // When started from Finder the working directory is "/", so fall back to
+  // the copy of global_settings.conf shipped inside SPIRE.app/Contents/Resources
+  // and start file dialogs/default outputs in the user's home folder.
+  if( !QFileInfo::exists( QString::fromStdString( settings_file ) ) ){
+    QString bundled = QCoreApplication::applicationDirPath() + "/../Resources/global_settings.conf";
+    if( QFileInfo::exists( bundled ) ){
+      settings_file = QDir::cleanPath( bundled ).toStdString();
+    }
+  }
+  if( QDir::currentPath() == "/" ){
+    QDir::setCurrent( QDir::homePath() );
+  }
+#endif
+
+  global_settings gs ( settings_file );
   GUI gui( &app, &default_locale, gs, time(NULL) );
   gui.show();
   

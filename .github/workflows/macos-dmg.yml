@@ -1,0 +1,126 @@
+name: macOS app (.dmg)
+
+# Builds SPIRE.app (Qt 5 GUI) on GitHub's macOS runners, bundles every
+# library into it with macdeployqt and packs it into a drag-and-drop .dmg
+# (SPIRE.app + a shortcut to /Applications).
+#
+# Run it by hand from the Actions tab ("Run workflow"), by pushing a tag
+# v*, or by pushing to a claude/* branch that touches the build files.
+# The .dmg files are attached to the run as artifacts; for tags they are
+# also attached to a GitHub release.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+    branches: ['claude/**']
+    paths:
+      - '.github/workflows/macos-dmg.yml'
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'cmake/**'
+      - 'resources/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14        # Apple Silicon (M1/M2/M3/M4)
+            arch: arm64
+          - runner: macos-15-intel  # Intel Macs
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies (Homebrew)
+        run: brew install qt@5 cgal gmp mpfr libpng boost
+
+      - name: Version
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*) echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV" ;;
+            *)            echo "VERSION=1.0.0-$(git rev-parse --short HEAD)" >> "$GITHUB_ENV" ;;
+          esac
+
+      - name: Configure
+        run: |
+          BREW="$(brew --prefix)"
+          QT5="$(brew --prefix qt@5)"
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_QT_GUI=ON \
+            -DCMAKE_CXX_STANDARD=17 \
+            -DBLA_VENDOR=Apple \
+            -DCMAKE_PREFIX_PATH="$QT5;$BREW" \
+            -DSPIRE_VERSION="${VERSION%%-*}"
+
+      - name: Build
+        run: cmake --build build --config Release -j "$(sysctl -n hw.ncpu)"
+
+      - name: Bundle libraries into SPIRE.app
+        run: |
+          APP=build/SPIRE.app
+          /usr/libexec/PlistBuddy -c "Add :NSHighResolutionCapable bool true" "$APP/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string $(sw_vers -productVersion | cut -d. -f1).0" "$APP/Contents/Info.plist"
+          "$(brew --prefix qt@5)/bin/macdeployqt" "$APP" -always-overwrite -verbose=1
+          # macdeployqt rewrites the binaries, which invalidates signatures;
+          # Apple Silicon refuses to run unsigned code, so ad-hoc sign the bundle.
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
+      - name: Check the bundle is self-contained
+        run: |
+          APP=build/SPIRE.app
+          BREW="$(brew --prefix)"
+          bad=0
+          while IFS= read -r f; do
+            if otool -L "$f" | tail -n +2 | grep -E "$BREW|/usr/local/" ; then
+              echo "::error::$f still links outside the bundle"; bad=1
+            fi
+          done < <(find "$APP/Contents" -type f \( -perm -111 -o -name '*.dylib' \) )
+          exit $bad
+
+      - name: Smoke test (start the app with Homebrew hidden)
+        run: |
+          # hide Homebrew's installed packages so a library that was not
+          # bundled would fail to load
+          CELLAR="$(brew --prefix)/Cellar"
+          sudo mv "$CELLAR" "$CELLAR.hidden"
+          build/SPIRE.app/Contents/MacOS/SPIRE & pid=$!
+          sleep 20
+          if kill -0 $pid 2>/dev/null; then echo "SPIRE is running"; kill $pid; status=0
+          else echo "::error::SPIRE exited early"; status=1; fi
+          sudo mv "$CELLAR.hidden" "$CELLAR"
+          exit $status
+
+      - name: Make the .dmg
+        run: |
+          DMG="SPIRE-${VERSION}-macOS-${{ matrix.arch }}.dmg"
+          mkdir -p dmg
+          cp -R build/SPIRE.app dmg/
+          ln -s /Applications dmg/Applications
+          cp .github/macos/READ_ME_FIRST.txt "dmg/READ ME FIRST.txt"
+          hdiutil create -volname "SPIRE" -srcfolder dmg -ov -format UDZO "$DMG"
+          echo "DMG=$DMG" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPIRE-macOS-${{ matrix.arch }}
+          path: ${{ env.DMG }}
+          compression-level: 0
+
+      - name: Attach to release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.DMG }}
