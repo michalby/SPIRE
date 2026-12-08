@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 2.6.4)
+cmake_minimum_required (VERSION 3.10...3.31)
 project (SPIRE)
 # C++11 is the minimum; pass -DCMAKE_CXX_STANDARD=17 when building against CGAL >= 6
 if(NOT DEFINED CMAKE_CXX_STANDARD)
