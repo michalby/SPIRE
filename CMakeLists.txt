@@ -39,9 +39,14 @@ endif()
 
 # IML expects an autotools-generated config.h; provide a minimal one so the
 # C sources include the standard headers (required by Apple clang / GCC 14+)
+set(IML_EXTRA_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/iml_config)
+if(APPLE)
+  # Accelerate has no top-level cblas.h; use the reference header shipped with IML
+  list(APPEND IML_EXTRA_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/ext_libs/iml-1.0.5)
+endif()
 set_source_files_properties(${SRC_IML} PROPERTIES
   COMPILE_DEFINITIONS HAVE_CONFIG_H=1
-  INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/iml_config)
+  INCLUDE_DIRECTORIES "${IML_EXTRA_INCLUDES}")
 
 if(BUILD_QT_GUI)
   #build the gui, bring in all necessary libraries

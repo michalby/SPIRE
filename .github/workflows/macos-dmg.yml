@@ -65,7 +65,7 @@ jobs:
             -DSPIRE_VERSION="${VERSION%%-*}"
 
       - name: Build
-        run: cmake --build build --config Release -j "$(sysctl -n hw.ncpu)"
+        run: cmake --build build --config Release -j "$(sysctl -n hw.ncpu)" -- -k
 
       - name: Bundle libraries into SPIRE.app
         run: |
