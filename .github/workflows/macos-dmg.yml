@@ -4,22 +4,11 @@ name: macOS app (.dmg)
 # library into it with macdeployqt and packs it into a drag-and-drop .dmg
 # (SPIRE.app + a shortcut to /Applications).
 #
-# Run it by hand from the Actions tab ("Run workflow"), by pushing a tag
-# v*, or by pushing to a claude/* branch that touches the build files.
-# The .dmg files are attached to the run as artifacts; for tags they are
-# also attached to a GitHub release.
+# Manual only: run it from the Actions tab ("Run workflow"). It never runs
+# automatically. The .dmg files are attached to the run as artifacts.
 
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
-    branches: ['claude/**']
-    paths:
-      - '.github/workflows/macos-dmg.yml'
-      - 'CMakeLists.txt'
-      - 'src/**'
-      - 'cmake/**'
-      - 'resources/**'
 
 permissions:
   contents: write
