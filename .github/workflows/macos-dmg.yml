@@ -84,7 +84,9 @@ jobs:
           BREW="$(brew --prefix)"
           bad=0
           while IFS= read -r f; do
-            if otool -L "$f" | tail -n +2 | grep -E "$BREW|/usr/local/" ; then
+            # skip the file's own install name (otool -D); only real dependencies count
+            id="$(otool -D "$f" | tail -n +2)"; id="${id:-<none>}"
+            if otool -L "$f" | tail -n +2 | grep -vF "$id" | grep -E "$BREW|/usr/local/" ; then
               echo "::error::$f still links outside the bundle"; bad=1
             fi
           done < <(find "$APP/Contents" -type f \( -perm -111 -o -name '*.dylib' \) )
