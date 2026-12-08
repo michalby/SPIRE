@@ -114,6 +114,14 @@ CGAL; macOS and Windows build without it.
 .venv/bin/pyinstaller packaging/spire.spec --noconfirm
 ```
 
+To share the macOS app, pack it into a drag-and-drop disk image (SPIRE.app, a shortcut to
+Applications and `packaging/READ_ME_FIRST.txt`). The script ad-hoc signs the app and prints the path
+of `dist/SPIRE-<version>-<sha>-macOS-<arch>.dmg`:
+
+```bash
+packaging/make_dmg.sh
+```
+
 Build on each target system; PyInstaller does not cross-compile. The Linux folder is about 340 MB
 (about 136 MB as `.tar.gz`), mostly Qt, SciPy and scikit-image. A bundled app started outside a folder
 that contains `global_settings.conf` uses its bundled copy of the file.
