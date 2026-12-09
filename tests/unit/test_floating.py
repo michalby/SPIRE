@@ -111,7 +111,7 @@ def test_float_rotation(app, win):  # noqa: F811
     size0 = f.image_size()
     centre = f.geometry().center()
     f.set_angle(90)
-    assert f.angle == 90 and f.angle_box.value() == 90
+    assert f.angle == 90
     assert abs(f.width() - round(size0.height())) <= 1 and abs(f.height() - 300) <= 1  # box of the turned image
     assert f.image_size().width() == pytest.approx(size0.width())
     assert (f.geometry().center() - centre).manhattanLength() <= 2
@@ -123,8 +123,8 @@ def test_float_rotation(app, win):  # noqa: F811
         f.rotate_by(1)
     assert f.angle == 45 and f.image_size().width() == pytest.approx(size0.width())
     assert (f.geometry().center() - centre).manhattanLength() <= 2
-    f.angle_box.setValue(181)  # typed past the end: folds back
-    assert f.angle == -179 and f.angle_box.value() == -179
+    f.set_angle(181)  # past the end: folds back
+    assert f.angle == -179
     QTest.keyClick(f, Qt.Key.Key_Left, Qt.KeyboardModifier.AltModifier)
     assert f.angle == -178
     QTest.keyClick(f, Qt.Key.Key_Right, Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.ShiftModifier)
@@ -137,7 +137,8 @@ def test_float_rotation(app, win):  # noqa: F811
     app.sendEvent(f, gesture)  # Qt: negative is counter-clockwise
     assert f.angle == 174
     texts = [a.text() for a in f.context_menu().actions()]
-    assert {"Rotate 90° Left", "Rotate 90° Right", "Set Angle…", "Reset Rotation"} <= set(texts)
+    assert {"Rotate 90° Left", "Rotate 90° Right", "Reset Rotation"} <= set(texts)
+    assert not any("Set Angle" in t for t in texts)
     f.set_angle(30)
     f.set_width(200)  # the image's width, not the window's
     assert f.image_size().width() == pytest.approx(200)
@@ -160,3 +161,46 @@ def test_float_rotation_unlocked(app, win):  # noqa: F811
     f.set_angle(0)
     assert abs(f.width() - 300) <= 1 and abs(f.height() - 100) <= 1
     f.set_keep_aspect(True)
+
+
+def test_float_rotate_handle(app, win):  # noqa: F811
+    """Grabbing the round handle and dragging it around the centre turns the image freely."""
+    from PySide6.QtCore import QEvent, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+
+    f = win.float_projection()
+    f.set_angle(0)
+    f.set_keep_aspect(True)
+    f.set_width(400)
+    app.processEvents()
+    f._hover = True  # the handle shows on hover
+    h = f.handle_pos()
+    assert abs(h.x() - f.width() / 2) < 1 and h.y() < f.height() / 2  # above the centre
+    assert h.y() > f.bar.sizeHint().height()  # clear of the hover bar
+    origin = QPointF(f.geometry().topLeft())
+    centre = QPointF(f.width() / 2, f.height() / 2)
+
+    def send(kind, local, buttons, mods=Qt.KeyboardModifier.NoModifier):
+        btn = Qt.MouseButton.NoButton if kind == QEvent.Type.MouseMove else Qt.MouseButton.LeftButton
+        app.sendEvent(f, QMouseEvent(kind, local, origin + local, btn, buttons, mods))
+
+    size0 = f.image_size()
+    send(QEvent.Type.MouseButtonPress, h, Qt.MouseButton.LeftButton)
+    assert f._drag is not None and f._drag[0] == "rotate"
+    left = QPointF(centre.x() - 100, centre.y())  # pointer from above the centre to its left: 90° anticlockwise
+    send(QEvent.Type.MouseMove, left, Qt.MouseButton.LeftButton)
+    assert f.angle == pytest.approx(90, abs=0.5)
+    send(QEvent.Type.MouseMove, QPointF(centre.x() - 100, centre.y() - 6), Qt.MouseButton.LeftButton,
+         Qt.KeyboardModifier.ShiftModifier)  # ⇧ snaps
+    assert f.angle % 15 == pytest.approx(0)
+    send(QEvent.Type.MouseButtonRelease, left, Qt.MouseButton.NoButton)
+    assert f._drag is None
+    assert f.image_size().width() == pytest.approx(size0.width())
+    f.grab()  # paints the handle
+    # elsewhere on the image a drag still moves the window
+    pos = f.pos()
+    send(QEvent.Type.MouseButtonPress, QPointF(5 + f.width() / 2, f.height() - 30), Qt.MouseButton.LeftButton)
+    assert f._drag[0] == "move"
+    send(QEvent.Type.MouseButtonRelease, QPointF(5 + f.width() / 2, f.height() - 30), Qt.MouseButton.NoButton)
+    assert f.pos() == pos
+    f.set_angle(0)

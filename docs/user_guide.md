@@ -89,9 +89,9 @@ Controls that SPIRE does not have:
   (darkens what is behind by the projection: exactly `I·B` at 100 %) and **Screen** (lightens: exactly
   `1−(1−I)(1−B)`). These are the modes a window's transparency can give exactly; others such as Overlay or
   Difference would need to capture the screen behind the window.
-  To **rotate** it (counter-clockwise positive): type an angle in the hover bar, ⌥-drag the image (⇧ snaps
-  to 15°), rotate two fingers on the trackpad, or press ⌥← / ⌥→ (1°, with ⇧ 10°). Right-click has
-  Rotate 90° Left/Right, Set Angle… and Reset Rotation. The image keeps its size and centre; the window
+  To **rotate** it freely, drag the round handle that appears inside the image when you hover it, or
+  ⌥-drag anywhere on the image (⇧ snaps to 15°); you can also rotate two fingers on the trackpad or press
+  ⌥← / ⌥→ (1°, with ⇧ 10°). Right-click has Rotate 90° Left/Right and Reset Rotation. The image keeps its size and centre; the window
   becomes its bounding box with transparent corners, and the size readout gives the image's own size and
   the angle.
 - **Orientation sketch:** shows the polygon where the slice plane, at its position, really cuts the unit
