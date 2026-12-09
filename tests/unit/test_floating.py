@@ -87,3 +87,76 @@ def test_float_sizes(app, win):  # noqa: F811
     assert f.pos() == pos + type(pos)(1, 10)
     win.toggle_floating()
     assert win.floating is None
+
+
+def test_angle_helpers():
+    from spire.gui.floating import normalize_angle, rotated_box
+
+    assert [normalize_angle(a) for a in (0, 180, -180, 181, -181, 360, 540, -90)] == [0, 180, 180, -179, 179,
+                                                                                       0, 180, -90]
+    assert rotated_box(4, 2, 0) == pytest.approx((4, 2))
+    assert rotated_box(4, 2, 90) == pytest.approx((2, 4))
+    s = 2 ** -0.5
+    assert rotated_box(4, 2, 45) == pytest.approx((6 * s, 6 * s))
+
+
+def test_float_rotation(app, win):  # noqa: F811
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtGui import QNativeGestureEvent, QPointingDevice
+    from PySide6.QtTest import QTest
+
+    f = win.float_projection()
+    f.set_keep_aspect(True)
+    f.set_width(300)
+    size0 = f.image_size()
+    centre = f.geometry().center()
+    f.set_angle(90)
+    assert f.angle == 90 and f.angle_box.value() == 90
+    assert abs(f.width() - round(size0.height())) <= 1 and abs(f.height() - 300) <= 1  # box of the turned image
+    assert f.image_size().width() == pytest.approx(size0.width())
+    assert (f.geometry().center() - centre).manhattanLength() <= 2
+    assert "90°" in f.size_text() and f.size_text().startswith(f"300 × {round(size0.height())} pt")
+    f.set_angle(45)
+    bw = (size0.width() + size0.height()) * 2 ** -0.5
+    assert abs(f.width() - bw) <= 1 and abs(f.height() - bw) <= 1
+    for _ in range(360):  # many small turns: no creeping size or position
+        f.rotate_by(1)
+    assert f.angle == 45 and f.image_size().width() == pytest.approx(size0.width())
+    assert (f.geometry().center() - centre).manhattanLength() <= 2
+    f.angle_box.setValue(181)  # typed past the end: folds back
+    assert f.angle == -179 and f.angle_box.value() == -179
+    QTest.keyClick(f, Qt.Key.Key_Left, Qt.KeyboardModifier.AltModifier)
+    assert f.angle == -178
+    QTest.keyClick(f, Qt.Key.Key_Right, Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.ShiftModifier)
+    assert f.angle == 172
+    pos = f.pos()
+    QTest.keyClick(f, Qt.Key.Key_Right)  # without ⌥ the arrows still move
+    assert f.pos() == pos + type(pos)(1, 0)
+    gesture = QNativeGestureEvent(Qt.NativeGestureType.RotateNativeGesture, QPointingDevice.primaryPointingDevice(),
+                                  2, QPointF(10, 10), QPointF(10, 10), QPointF(10, 10), -2.0, QPointF(0, 0))
+    app.sendEvent(f, gesture)  # Qt: negative is counter-clockwise
+    assert f.angle == 174
+    texts = [a.text() for a in f.context_menu().actions()]
+    assert {"Rotate 90° Left", "Rotate 90° Right", "Set Angle…", "Reset Rotation"} <= set(texts)
+    f.set_angle(30)
+    f.set_width(200)  # the image's width, not the window's
+    assert f.image_size().width() == pytest.approx(200)
+    f.set_mode("Multiply")
+    f.grab()  # paints the rotated blended layer
+    f.set_angle(0)
+    assert f.width() == 200 and "°" not in f.size_text()
+
+
+def test_float_rotation_unlocked(app, win):  # noqa: F811
+    f = win.float_projection()
+    f.set_angle(0)
+    f.set_keep_aspect(False)
+    f.resize(300, 100)  # stretched
+    f.set_angle(90)
+    assert abs(f.width() - 100) <= 1 and abs(f.height() - 300) <= 1
+    f.set_angle(20)
+    sz = f.image_size()
+    assert sz.width() / sz.height() == pytest.approx(3, rel=0.02)  # keeps the stretched shape
+    f.set_angle(0)
+    assert abs(f.width() - 300) <= 1 and abs(f.height() - 100) <= 1
+    f.set_keep_aspect(True)

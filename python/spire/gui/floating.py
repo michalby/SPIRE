@@ -9,14 +9,30 @@ ones alpha gives exactly for a greyscale image *I* over any background *B* (valu
 
 Multiply keeps the dark parts of the projection on top of, say, a micrograph in another app; Screen keeps
 the bright parts.
+
+The image can be rotated (counter-clockwise positive). The window is then the bounding box of the rotated
+image; its corners outside the image are fully transparent.
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
-from PySide6.QtCore import QPoint, QRect, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QActionGroup, QCursor, QGuiApplication, QImage, QPainter, QPen, QPixmap
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSignalBlocker, QSize, QSizeF, Qt, QTimer, Signal
+from PySide6.QtGui import (
+    QAction,
+    QActionGroup,
+    QCursor,
+    QGuiApplication,
+    QImage,
+    QNativeGestureEvent,
+    QPainter,
+    QPen,
+    QPixmap,
+)
 from PySide6.QtWidgets import (
     QComboBox,
+    QDoubleSpinBox,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -30,6 +46,24 @@ from .prefs import settings
 
 MODES = ("Normal", "Multiply", "Screen")
 EDGE = 8  # px: the band along the border that resizes
+SNAP = 15.0  # degrees: ⇧ while rotating snaps to this
+
+
+def normalize_angle(deg: float) -> float:
+    """``deg`` in (−180, 180]."""
+    a = math.fmod(float(deg), 360.0)
+    if a <= -180.0:
+        a += 360.0
+    elif a > 180.0:
+        a -= 360.0
+    return 0.0 if abs(a) < 1e-9 else a
+
+
+def rotated_box(w: float, h: float, deg: float) -> tuple[float, float]:
+    """Width and height of the bounding box of a ``w × h`` rectangle rotated by ``deg``."""
+    r = math.radians(deg)
+    c, s = abs(math.cos(r)), abs(math.sin(r))
+    return w * c + h * s, w * s + h * c
 
 
 def blend_rgba(gray: np.ndarray, mode: str, opacity: float) -> np.ndarray:
@@ -60,7 +94,8 @@ class FloatingProjection(QWidget):
     """Frameless, resizable, always-on-top window showing the projection.
 
     Drag anywhere to move, drag the border to resize (the image's aspect ratio is kept unless turned off),
-    arrow keys nudge it by 1 px (⇧: 10 px). Hovering shows a small bar with the blend mode and opacity and a
+    arrow keys nudge it by 1 px (⇧: 10 px). ⌥-drag, the trackpad's rotate gesture or ⌥←/⌥→ (1°, ⇧: 10°)
+    rotate it. Hovering shows a small bar with the blend mode and opacity and a
     readout of the size on screen. Right-click for more. Closing it returns the image to the main window.
     """
 
@@ -85,6 +120,12 @@ class FloatingProjection(QWidget):
         self.opacity = float(str(self.settings.value("float/opacity", 0.6)))
         self.keep_aspect = bool(self.settings.value("float/keep_aspect", True, bool))
         self.smooth = bool(self.settings.value("float/smooth", True, bool))
+        self.angle = normalize_angle(float(str(self.settings.value("float/angle", 0.0))))
+        self._ar: float | None = None  # drawn aspect of the image when it is not locked to the pixmap's
+        self._img: QSizeF | None = None  # exact image size while only rotating (window sizes are whole points)
+        self._centre: QPointF | None = None  # exact centre (global) while only rotating
+        self._placing = False
+        self._rot: tuple[float, float, QPointF] | None = None  # start angle, start pointer angle, centre
         self.pix = QPixmap()
         self._gray: np.ndarray | None = None
         self._layer: QImage | None = None
@@ -106,19 +147,29 @@ class FloatingProjection(QWidget):
         self.slider.setToolTip("Opacity (strength of the blend)")
         self.pct = QLabel(self.bar)
         self.pct.setMinimumWidth(36)
+        self.angle_box = QDoubleSpinBox(self.bar)
+        self.angle_box.setRange(-360.0, 360.0)  # set_angle folds the value back into (−180, 180]
+        self.angle_box.setDecimals(1)
+        self.angle_box.setSingleStep(1.0)
+        self.angle_box.setSuffix("°")
+        self.angle_box.setKeyboardTracking(False)
+        self.angle_box.setValue(self.angle)
+        self.angle_box.setToolTip("Rotation, counter-clockwise. Also: ⌥-drag the image, rotate on the trackpad, "
+                                  "or ⌥← / ⌥→ (⇧ for 10°)")
         self.back_button = QToolButton(self.bar)
         self.back_button.setText("Return")
         self.back_button.setToolTip("Put the projection back into the main window")
         bl = QHBoxLayout(self.bar)
         bl.setContentsMargins(6, 3, 6, 3)
         bl.setSpacing(6)
-        for w in (self.mode_box, self.slider, self.pct, self.back_button):
+        for w in (self.mode_box, self.slider, self.pct, self.angle_box, self.back_button):
             bl.addWidget(w)
         self.size_label = QLabel(self)
         self.size_label.setAutoFillBackground(True)
         self.size_label.setContentsMargins(6, 2, 6, 2)
         self.mode_box.currentTextChanged.connect(self.set_mode)
         self.slider.valueChanged.connect(lambda v: self.set_opacity(v / 100.0))
+        self.angle_box.valueChanged.connect(self.set_angle)
         self.back_button.clicked.connect(self.close)
         self._hide_timer = QTimer(self)
         self._hide_timer.setSingleShot(True)
@@ -156,6 +207,9 @@ class FloatingProjection(QWidget):
         self.update()
 
     def set_keep_aspect(self, on: bool) -> None:
+        if not on:
+            sz = self.image_size()
+            self._ar = sz.width() / sz.height() if sz.height() > 0 else None
         self.keep_aspect = on
         self.settings.setValue("float/keep_aspect", on)
         if on:
@@ -192,9 +246,101 @@ class FloatingProjection(QWidget):
             self._layer = QImage(buf.data, w, h, 4 * w, QImage.Format.Format_RGBA8888_Premultiplied)
         return self._layer
 
-    def image_rect(self) -> QRect:
-        """Where the image is drawn: the whole window (its aspect follows the image when locked)."""
-        return self.rect()
+    # ------------------------------------------------------------ rotation
+    def set_angle(self, deg: float, center: QPointF | None = None) -> None:
+        """Rotate to ``deg`` (counter-clockwise) about ``center`` (global; default: the window's centre),
+        keeping the image's size."""
+        new = normalize_angle(deg)
+        if abs(new - self.angle) > 1e-9:
+            sz = self.image_size()
+            cen = center if center is not None else self._centre or QRectF(self.geometry()).center()
+            self.angle = new
+            self.settings.setValue("float/angle", new)
+            self._place_image(sz.width(), sz.height(), center=cen)
+            self.update()
+        if abs(self.angle_box.value() - self.angle) > 1e-9:
+            with QSignalBlocker(self.angle_box):
+                self.angle_box.setValue(self.angle)
+        self._update_overlays()
+
+    def rotate_by(self, deg: float) -> None:
+        self.set_angle(self.angle + deg)
+
+    def ask_angle(self) -> None:
+        a, ok = QInputDialog.getDouble(self, "Rotate Projection", "Angle (°, counter-clockwise):", self.angle,
+                                       -360.0, 360.0, 2)
+        if ok:
+            self.set_angle(a)
+
+    def _axis_aligned(self) -> tuple[bool, bool]:
+        """(at 0° or 180°, at ±90°)."""
+        r = math.radians(self.angle)
+        return abs(math.sin(r)) < 1e-9, abs(math.cos(r)) < 1e-9
+
+    def _locked(self) -> bool:
+        """Whether the window must keep the rotated image's bounding-box shape."""
+        flat, upright = self._axis_aligned()
+        return self.keep_aspect or not (flat or upright)
+
+    def image_aspect(self) -> float:
+        """Width / height of the drawn (unrotated) image."""
+        if not self.keep_aspect and self._ar:
+            return self._ar
+        if self.pix.isNull() or self.pix.height() == 0:
+            return 1.0
+        return self.pix.width() / self.pix.height()
+
+    def box_aspect(self) -> float:
+        bw, bh = rotated_box(self.image_aspect(), 1.0, self.angle)
+        return bw / bh
+
+    def image_size(self) -> QSizeF:
+        """The image's own size in points (before rotation), as drawn in this window."""
+        if self._img is not None:
+            return QSizeF(self._img)
+        w, h = float(self.width()), float(self.height())
+        if not self.keep_aspect:
+            flat, upright = self._axis_aligned()
+            if flat:  # stretched to the window
+                return QSizeF(w, h)
+            if upright:
+                return QSizeF(h, w)
+        ar = self.image_aspect()
+        bw, bh = rotated_box(ar, 1.0, self.angle)
+        ih = min(w / bw, h / bh)
+        return QSizeF(ar * ih, ih)
+
+    def _place_image(self, w: float, h: float, center: QPointF | None = None) -> None:
+        """Size the window to the bounding box of a ``w × h`` image at the current angle, keeping the
+        top-left corner, or ``center`` (global) when given."""
+        w, h = max(1.0, w), max(1.0, h)
+        bw, bh = rotated_box(w, h, self.angle)
+        size = QSize(max(self.minimumWidth(), round(bw)), max(self.minimumHeight(), round(bh)))
+        if center is None:
+            r = QRect(self.geometry().topLeft(), size)
+        else:
+            r = QRect(round(center.x() - size.width() / 2), round(center.y() - size.height() / 2),
+                      size.width(), size.height())
+        self._placing = True
+        try:
+            self.setGeometry(r)
+        finally:
+            self._placing = False
+        self._img = QSizeF(w, h)
+        self._centre = QPointF(center) if center is not None else None
+        if not self.keep_aspect:
+            self._ar = w / h
+        self._update_overlays()
+
+    def image_polygon(self) -> list[QPointF]:
+        """Corners of the drawn image in window coordinates."""
+        sz = self.image_size()
+        r = math.radians(-self.angle)  # screen y points down
+        c, s = math.cos(r), math.sin(r)
+        cx, cy = self.width() / 2, self.height() / 2
+        corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+        return [QPointF(cx + c * x * sz.width() / 2 - s * y * sz.height() / 2,
+                        cy + s * x * sz.width() / 2 + c * y * sz.height() / 2) for x, y in corners]
 
     def paintEvent(self, _event) -> None:  # noqa: N802 - Qt API
         p = QPainter(self)
@@ -202,28 +348,43 @@ class FloatingProjection(QWidget):
         p.fillRect(self.rect(), Qt.GlobalColor.transparent)
         p.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
         p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, self.smooth)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, self.angle != 0.0)
+        sz = self.image_size()
+        target = QRectF(-sz.width() / 2, -sz.height() / 2, sz.width(), sz.height())
+        p.save()
+        p.translate(self.width() / 2, self.height() / 2)
+        p.rotate(-self.angle)  # Qt turns clockwise on screen
         if not self.pix.isNull():
             if self.mode == "Normal":
                 p.setOpacity(self.opacity)  # keeps the colours of the unit-cell overlay
-                p.drawPixmap(self.image_rect(), self.pix)
+                p.drawPixmap(target, self.pix, QRectF(self.pix.rect()))
                 p.setOpacity(1.0)
             else:
-                p.drawImage(self.image_rect(), self._blend_layer())
+                layer = self._blend_layer()
+                p.drawImage(target, layer, QRectF(layer.rect()))
+        p.restore()
         if self._hover or self._drag is not None:
             pen = QPen(self.palette().color(self.palette().ColorRole.Highlight), 1, Qt.PenStyle.DashLine)
             p.setPen(pen)
-            p.drawRect(self.rect().adjusted(0, 0, -1, -1))
+            if self.angle == 0.0:
+                p.drawRect(self.rect().adjusted(0, 0, -1, -1))
+            else:
+                p.drawPolygon(self.image_polygon())
         p.end()
 
     # ------------------------------------------------------------ size readout
     def size_text(self) -> str:
+        """The image's size on screen (before rotation), its scale and its angle."""
         dpr = self.devicePixelRatioF() if self.windowHandle() is None else self.windowHandle().devicePixelRatio()
-        w, h = self.width(), self.height()
-        text = f"{w} × {h} pt"
+        sz = self.image_size()
+        w, h = sz.width(), sz.height()
+        text = f"{round(w)} × {round(h)} pt"
         if abs(dpr - 1.0) > 1e-6:
             text += f"  ({round(w * dpr)} × {round(h * dpr)} px)"
         if not self.pix.isNull() and self.pix.width() > 0:
             text += f"  ·  {w * dpr / self.pix.width():.3g} screen px per image px"
+        if self.angle != 0.0:
+            text += f"  ·  {self.angle:.3g}°"
         return text
 
     def _update_overlays(self) -> None:
@@ -242,10 +403,15 @@ class FloatingProjection(QWidget):
 
     def resizeEvent(self, event) -> None:  # noqa: N802 - Qt API
         super().resizeEvent(event)
+        if not self._placing:
+            self._img = None  # the window leads again
+            self._centre = None
         self._update_overlays()
 
     def moveEvent(self, event) -> None:  # noqa: N802 - Qt API
         super().moveEvent(event)
+        if not self._placing:
+            self._centre = None
         self.settings.setValue("float/geometry", self.geometry())
 
     def enterEvent(self, event) -> None:  # noqa: N802 - Qt API
@@ -265,25 +431,26 @@ class FloatingProjection(QWidget):
     def _fit_aspect(self, w: int, h: int, edge: str) -> QSize:
         if self.pix.isNull() or self.pix.width() == 0 or self.pix.height() == 0:
             return QSize(w, h)
-        ar = self.pix.width() / self.pix.height()
+        ar = self.box_aspect()
         if edge in ("t", "b"):  # height leads
             return QSize(max(self.minimumWidth(), round(h * ar)), h)
         return QSize(w, max(self.minimumHeight(), round(w / ar)))
 
     def set_width(self, w: int) -> None:
-        """Width in points; height follows the image when the aspect ratio is locked."""
-        size = self._fit_aspect(w, self.height(), "r") if self.keep_aspect else QSize(w, self.height())
-        self.resize(size)
+        """The image's width in points; its height follows when the aspect ratio is locked."""
+        h = w / self.image_aspect() if self.keep_aspect else self.image_size().height()
+        self._place_image(float(w), h)
 
     def actual_size(self) -> None:
         """One image pixel per physical screen pixel."""
         if self.pix.isNull():
             return
         dpr = self.windowHandle().devicePixelRatio() if self.windowHandle() else self.devicePixelRatioF()
-        self.resize(max(1, round(self.pix.width() / dpr)), max(1, round(self.pix.height() / dpr)))
+        self._place_image(self.pix.width() / dpr, self.pix.height() / dpr)
 
     def ask_size(self) -> None:
-        w, ok = QInputDialog.getInt(self, "Projection Window Size", "Width (pt):", self.width(), 40, 20000)
+        w, ok = QInputDialog.getInt(self, "Projection Size", "Image width (pt):", round(self.image_size().width()),
+                                    40, 20000)
         if ok:
             self.set_width(w)
 
@@ -305,6 +472,14 @@ class FloatingProjection(QWidget):
                 "tr": Qt.CursorShape.SizeBDiagCursor, "bl": Qt.CursorShape.SizeBDiagCursor}
 
     def mousePressEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if event.button() == Qt.MouseButton.LeftButton and event.modifiers() & Qt.KeyboardModifier.AltModifier:
+            cen = QRectF(self.geometry()).center()
+            g = event.globalPosition()
+            self._rot = (self.angle, math.degrees(math.atan2(g.y() - cen.y(), g.x() - cen.x())), cen)
+            self._drag = ("rotate", g.toPoint(), self.geometry())
+            self.setCursor(QCursor(Qt.CursorShape.ClosedHandCursor))
+            event.accept()
+            return
         if event.button() == Qt.MouseButton.LeftButton:
             edge = self._edge_at(event.position().toPoint())
             self._drag = (edge or "move", event.globalPosition().toPoint(), self.geometry())
@@ -319,6 +494,15 @@ class FloatingProjection(QWidget):
             return
         kind, start, g0 = self._drag
         d = event.globalPosition().toPoint() - start
+        if kind == "rotate" and self._rot is not None:
+            a0, p0, cen = self._rot
+            g = event.globalPosition()
+            turned = math.degrees(math.atan2(g.y() - cen.y(), g.x() - cen.x())) - p0  # clockwise on screen
+            a = a0 - turned
+            if event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+                a = round(a / SNAP) * SNAP
+            self.set_angle(a, center=cen)
+            return
         if kind == "move":
             self.move(g0.topLeft() + d)
         else:
@@ -331,7 +515,7 @@ class FloatingProjection(QWidget):
                 r.setTop(min(g0.top() + d.y(), g0.bottom() - self.minimumHeight()))
             if "b" in kind:
                 r.setBottom(max(g0.bottom() + d.y(), g0.top() + self.minimumHeight()))
-            if self.keep_aspect:
+            if self._locked():
                 lead = "t" if kind in ("t", "b") else "r"
                 s = self._fit_aspect(r.width(), r.height(), lead)
                 if "t" in kind and "l" not in kind and "r" not in kind:
@@ -348,6 +532,7 @@ class FloatingProjection(QWidget):
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802 - Qt API
         if self._drag is not None:
             self._drag = None
+            self._rot = None
             self.settings.setValue("float/geometry", self.geometry())
             self._update_overlays()
             self.update()
@@ -355,6 +540,10 @@ class FloatingProjection(QWidget):
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 - Qt API
         step = 10 if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else 1
+        turns = {Qt.Key.Key_Left: step, Qt.Key.Key_Right: -step}
+        if event.modifiers() & Qt.KeyboardModifier.AltModifier and event.key() in turns:
+            self.rotate_by(turns[event.key()])
+            return
         moves = {Qt.Key.Key_Left: QPoint(-step, 0), Qt.Key.Key_Right: QPoint(step, 0),
                  Qt.Key.Key_Up: QPoint(0, -step), Qt.Key.Key_Down: QPoint(0, step)}
         if event.key() in moves:
@@ -364,6 +553,13 @@ class FloatingProjection(QWidget):
             self.close()
             return
         super().keyPressEvent(event)
+
+    def event(self, e: QEvent) -> bool:
+        """The trackpad's two-finger rotate gesture (Qt reports it clockwise-positive)."""
+        if isinstance(e, QNativeGestureEvent) and e.gestureType() == Qt.NativeGestureType.RotateNativeGesture:
+            self.rotate_by(-e.value())
+            return True
+        return super().event(e)
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
         self.context_menu().exec(event.globalPos())
@@ -382,6 +578,17 @@ class FloatingProjection(QWidget):
             a = QAction(f"Opacity {pct} %", m)
             a.triggered.connect(lambda _=False, pct=pct: self.set_opacity(pct / 100))
             m.addAction(a)
+        m.addSeparator()
+        for text, slot in (("Rotate 90° Left", lambda: self.rotate_by(90)),
+                           ("Rotate 90° Right", lambda: self.rotate_by(-90)),
+                           ("Set Angle…", self.ask_angle)):
+            a = QAction(text, m)
+            a.triggered.connect(slot)
+            m.addAction(a)
+        a = QAction("Reset Rotation", m)
+        a.setEnabled(self.angle != 0.0)
+        a.triggered.connect(lambda: self.set_angle(0.0))
+        m.addAction(a)
         m.addSeparator()
         a = QAction("Actual Size (1 image px = 1 screen px)", m)
         a.triggered.connect(self.actual_size)
@@ -417,11 +624,11 @@ class FloatingProjection(QWidget):
         side = 480
         if image_size.width() > 0 and image_size.height() > 0:
             ar = image_size.width() / image_size.height()
-            size = QSize(side, round(side / ar)) if ar >= 1 else QSize(round(side * ar), side)
+            w, h = (side, side / ar) if ar >= 1 else (side * ar, side)
         else:
-            size = QSize(side, side)
-        self.resize(size)
+            w, h = side, side
         self.move(near.right() + 20, near.top() + 40)
+        self._place_image(float(w), float(h))
 
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt API
         self.settings.setValue("float/geometry", self.geometry())
@@ -429,4 +636,4 @@ class FloatingProjection(QWidget):
         self.closed.emit()
 
 
-__all__ = ["MODES", "FloatingProjection", "blend_rgba", "gray_of"]
+__all__ = ["MODES", "FloatingProjection", "blend_rgba", "gray_of", "normalize_angle", "rotated_box"]
